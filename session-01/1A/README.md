@@ -1,10 +1,10 @@
 # Project 1A — Does this model work here?
 
-This project tests a ready-made sentiment model on text collected from Cameroon. It does not train a new model.
+This project tests a ready-made sentiment model on text collected from Cameroon. No model is trained.
 
 ## Dataset
 
-The current dataset contains 155 entries:
+The dataset currently contains 155 entries:
 
 | Language group | Count | Source |
 |---|---:|---|
@@ -12,32 +12,34 @@ The current dataset contains 155 entries:
 | English | 40 | Glotelho Google Play reviews |
 | Pidgin/code-switched | 75 | Public YouTube comments from WALLANG.237 |
 
-The YouTube comments are audience comments on a news channel. They are not all product or service reviews, so this source difference should be mentioned when interpreting the results.
+The French and English entries are app reviews. Facebook and TikTok searches did not provide a practical source of Pidgin comments, so public comments on a Cameroonian YouTube news channel were used for the Pidgin group. These are audience comments rather than product reviews. This difference should be kept in mind when interpreting the results.
 
 ## Files
 
-- `notebook.ipynb` — sentiment model and evaluation.
-- `report.md` — one-page findings.
-- `data/project_1a_reviews.csv` — collected dataset.
-- `data/project_1a_template.csv` — empty CSV template.
-- `data/collect_reviews.py` — collector for Google Play reviews and YouTube comments.
+- `notebook.ipynb` — runs the sentiment model and evaluates its predictions.
+- `project_1a_reviews.csv` — collected text and working sentiment labels.
+- `collect_reviews.py` — collects Google Play reviews and YouTube comments.
+- `report.md` — summary of the results and recommendation.
 
-## Run
+## Run the notebook
 
-Open the notebook with the working directory set to `session-01/1A`. Run its cells from top to bottom.
+Open the repository in VS Code, select a Python/Jupyter environment, open this notebook and run the cells from top to bottom. The first setup cell installs the required libraries.
 
-To collect more data, install the packages and run one of these commands from the repository root:
+The notebook can be run from the repository root or from this folder. It saves the metrics, incorrect predictions and run details beside the CSV.
+
+## Collect more text
+
+Install the scraper packages:
 
 ```bash
 pip install google-play-scraper youtube-comment-downloader
-python session-01/1A/data/collect_reviews.py --source playstore --language both --count 100
-python session-01/1A/data/collect_reviews.py --source youtube --url "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
-The collector appends new unique entries. Check the language group of each new entry manually.
+Run these commands from the repository root:
 
-## Labels
+```bash
+python session-01/1A/collect_reviews.py --source playstore --language both --count 100 --out session-01/1A/project_1a_reviews.csv
+python session-01/1A/collect_reviews.py --source youtube --url "https://www.youtube.com/watch?v=VIDEO_ID" --out session-01/1A/project_1a_reviews.csv
+```
 
-The `suggested_label` column contains AI-assisted draft labels. Review them and enter your confirmed labels in `label_annotator_1`. A second annotator should label the same items independently in `label_annotator_2`. The notebook will not run evaluation until the first label column is completed.
-
-Do not report the draft suggestions as independent human annotations.
+The collector adds new unique entries. Check the language group and sentiment label of new entries before running the notebook.
