@@ -42,4 +42,4 @@ python session-01/1A/collect_reviews.py --source playstore --language both --cou
 python session-01/1A/collect_reviews.py --source youtube --url "https://www.youtube.com/watch?v=VIDEO_ID" --out session-01/1A/project_1a_reviews.csv
 ```
 
-The collector adds new unique entries. Check the language group and sentiment label of new entries before running the notebook.
+The collector adds new unique entries. Check the language group and sentiment label of new entries before running the notebook. The labels already in the CSV are working reference labels, so review them before treating the evaluation scores as definitive.
