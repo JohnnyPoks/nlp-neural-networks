@@ -29,13 +29,13 @@ pip install google-play-scraper youtube-comment-downloader
 Collect Play Store reviews:
 
 ```bash
-python data/collect_reviews.py --source playstore --language both --count 100
+python session-01/1A/data/collect_reviews.py --source playstore --language both --count 100
 ```
 
 Collect YouTube comments from a video you choose:
 
 ```bash
-python data/collect_reviews.py --source youtube --url "https://www.youtube.com/watch?v=VIDEO_ID"
+python session-01/1A/data/collect_reviews.py --source youtube --url "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
 You can repeat `--url` to collect from more than one video. Use `--keep-all` if you want to inspect all comments rather than only comments that match the script's Pidgin/code-switching markers.
