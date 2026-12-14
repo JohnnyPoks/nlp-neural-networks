@@ -10,6 +10,8 @@ We tested the default Hugging Face sentiment-analysis pipeline on 155 public tex
 
 The French and English entries are app reviews. The Pidgin entries are public audience comments on news videos. They were used because searches on Facebook and TikTok did not provide a practical source of Pidgin comments. They are not product reviews, so the three groups do not have exactly the same source context.
 
+The labels in the CSV are working reference labels. The reported scores measure agreement with those labels, so they depend on their quality.
+
 Model: [model name]
 
 ## Results
