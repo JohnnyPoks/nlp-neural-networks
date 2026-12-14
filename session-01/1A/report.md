@@ -1,33 +1,31 @@
 # Project 1A — Does this model work here?
 
-> **Formatting for the final one-page document:** Times New Roman; black text; title 16 pt; section headings 14 pt; body 12 pt. Keep the report to one page. Replace every bracketed instruction only after the experiment has been run.
-
 ## Recommendation
 
-[In two or three plain-language sentences, tell the e-commerce founder whether this model should be used as-is, used only with human review, or not used for these reviews. Base the recommendation on the three language-group results below.]
+[State whether the model should be used as-is, used with human review, or not used. Support the recommendation with the three language-group results.]
 
 ## What we tested
 
-We evaluated the ready-made Hugging Face sentiment pipeline `pipeline("sentiment-analysis")` on 120 short customer-text examples from Cameroon. The dataset contained [N] French, [N] English and [N] code-switched/Pidgin examples. Data came from [source types and collection period]. [State how many contributors were involved, how consent/reuse permission was handled, and what identifying information was removed.]
+We evaluated the ready-made Hugging Face sentiment pipeline `pipeline("sentiment-analysis")` on 155 public text entries collected from Cameroon. The dataset contains 40 French and 40 English Google Play reviews for Glotelho, plus 75 Pidgin/code-switched comments from the WALLANG.237 YouTube channel. The YouTube comments are audience reactions to news content, not all product or service reviews.
 
-The reference labels were [label process]. Agreement between the two independent annotators was [statistic and value]. The model used was [exact model ID and version]; its available output classes were [classes].
+The sentiment labels were first drafted with AI assistance and must be reviewed and confirmed by the student. [Add the second annotator's method and agreement result if available.] The model used was [model ID]; its output classes were [classes].
 
 ## Results
 
 | Language group | N | Accuracy | Macro F1 |
 |---|---:|---:|---:|
-| French | [ ] | [ ] | [ ] |
-| English | [ ] | [ ] | [ ] |
-| Code-switched/Pidgin | [ ] | [ ] | [ ] |
+| French | 40 | [ ] | [ ] |
+| English | 40 | [ ] | [ ] |
+| Pidgin/code-switched | 75 | [ ] | [ ] |
 
-[Explain the most important difference between groups in one or two sentences. Include the practical meaning, not just the metric names.]
+[Explain the main difference between the groups in plain language.]
 
 ## What went wrong
 
-1. **[Failure category]:** “[Anonymised real example]” — [why the prediction was wrong].
-2. **[Failure category]:** “[Anonymised real example]” — [why the prediction was wrong].
-3. **[Failure category]:** “[Anonymised real example]” — [why the prediction was wrong].
+1. **[Failure category]:** "[Anonymised example]" — [explanation].
+2. **[Failure category]:** "[Anonymised example]" — [explanation].
+3. **[Failure category]:** "[Anonymised example]" — [explanation].
 
 ## Limitations and next step
 
-[State the dataset's limits, the model's language/class limitations, and the next practical step. Do not claim that 120 examples represent all Cameroonian customers.]
+[Discuss the source difference, the small sample, the labels, and any language or sentiment classes the model cannot predict. State the next practical step.]
