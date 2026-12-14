@@ -1,77 +1,43 @@
 # Project 1A — Does this model work here?
 
-## Question
+This project tests a ready-made sentiment model on text collected from Cameroon. It does not train a new model.
 
-Can a free, ready-made sentiment-analysis pipeline reliably classify customer reviews written in Cameroonian French, English, and code-switched/Pidgin language?
+## Dataset
 
-This project evaluates an existing model. **It does not train a new sentiment model.**
+The current dataset contains 155 entries:
 
-## Required dataset
+| Language group | Count | Source |
+|---|---:|---|
+| French | 40 | Glotelho Google Play reviews |
+| English | 40 | Glotelho Google Play reviews |
+| Pidgin/code-switched | 75 | Public YouTube comments from WALLANG.237 |
 
-Collect 120 short pieces of customer text, aiming for:
+The YouTube comments are audience comments on a news channel. They are not all product or service reviews, so this source difference should be mentioned when interpreting the results.
 
-| Language group | Target |
-|---|---:|
-| Standard French | 40 |
-| Standard English | 40 |
-| Code-switched or Pidgin | 40 |
-| **Total** | **120** |
+## Files
 
-Possible sources named in the project handbook include online marketplace reviews, public Facebook comments on local businesses, and text written by classmates in their authentic registers.
-
-Before collecting anything from a website, check its terms and access rules. Do not bypass logins, access controls, rate limits or technical restrictions. Do not collect private messages. For participant-written examples, obtain informed consent. Remove names, phone numbers, usernames, order numbers and other identifying details at collection time.
-
-## Annotation
-
-The handbook asks the student and a second annotator to label the same items independently as `positive`, `negative`, or `neutral`, then measure agreement. AI may be used to suggest draft labels or flag ambiguous examples, but AI output must not be described as a second human annotator. Keep each annotator's labels separate until agreement has been calculated. If a second human annotator is unavailable, ask the lecturer how to handle this requirement rather than silently substituting an AI label.
-
-## Model and evaluation
-
-The notebook uses the requested Hugging Face call:
-
-```python
-pipeline("sentiment-analysis")
-```
-
-The default model is expected to be an English binary sentiment classifier. The notebook records the actual model ID and labels returned at runtime. If it only returns positive/negative labels, neutral examples remain part of the three-class evaluation and cannot be predicted as neutral; this limitation must be reported rather than hidden.
-
-Report **accuracy and macro F1 separately** for French, English, and code-switched/Pidgin. Include sample sizes and a confusion matrix. Inspect every misclassified item and assign a reasoned error category.
-
-## Data file
-
-Copy `data/project_1a_template.csv` to a local file named `project_1a_reviews.csv` and fill it. The populated file is intentionally excluded from Git by the root `.gitignore` until its sharing permissions and anonymisation have been checked.
-
-Expected columns:
-
-- `id`: anonymous row ID
-- `text`: review text, with identifying details removed
-- `language_group`: `french`, `english`, or `code_switched_pidgin`
-- `gold_label`: adjudicated reference label: `positive`, `negative`, or `neutral`
-- `annotator_1_label`, `annotator_2_label`: independent labels
-- `source_type`: broad source category, not a person's identity
-- `consent_or_reuse_basis`: short note on consent or reuse permission
-
-Do not put names, profile links, phone numbers or private message content in this public repository.
+- `notebook.ipynb` — sentiment model and evaluation.
+- `report.md` — one-page findings.
+- `data/project_1a_reviews.csv` — collected dataset.
+- `data/project_1a_template.csv` — empty CSV template.
+- `data/collect_reviews.py` — collector for Google Play reviews and YouTube comments.
 
 ## Run
 
-1. Install the pinned packages from the repository root: `pip install -r requirements.txt`.
-2. Place your completed CSV beside the notebook at `data/project_1a_reviews.csv` (or update the path cell).
-3. Run all notebook cells in order. The first model run may download model files.
-4. Review all validation warnings, agreement statistics, group metrics and misclassified examples.
-5. Complete `report.md` only after the real dataset has been collected and the notebook has produced real results.
+Open the notebook with the working directory set to `session-01/1A`. Run its cells from top to bottom.
 
-The notebook supports Google Colab and a local Jupyter kernel. In Colab, upload the CSV to the expected path or mount Drive and update the path.
+To collect more data, install the packages and run one of these commands from the repository root:
 
-## Deliverables checklist
+```bash
+pip install google-play-scraper youtube-comment-downloader
+python data/collect_reviews.py --source playstore --language both --count 100
+python data/collect_reviews.py --source youtube --url "https://www.youtube.com/watch?v=VIDEO_ID"
+```
 
-- [ ] 120 real, eligible, anonymised examples with the target group balance
-- [ ] Independent labels from two annotators and agreement statistic
-- [ ] Dataset provenance, consent/reuse basis and collection method documented
-- [ ] Actual default pipeline model ID and output labels recorded
-- [ ] Accuracy and macro F1 for each of the three language groups
-- [ ] Results table and confusion matrix
-- [ ] Every error inspected and categorised
-- [ ] Three particularly informative real failure cases explained
-- [ ] One-page founder-facing recommendation completed
-- [ ] Ten-minute class demonstration prepared
+The collector appends new unique entries. Check the language group of each new entry manually.
+
+## Labels
+
+The `suggested_label` column contains AI-assisted draft labels. Review them and enter your confirmed labels in `label_annotator_1`. A second annotator should label the same items independently in `label_annotator_2`. The notebook will not run evaluation until the first label column is completed.
+
+Do not report the draft suggestions as independent human annotations.
