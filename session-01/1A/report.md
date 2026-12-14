@@ -2,30 +2,32 @@
 
 ## Recommendation
 
-[State whether the model should be used as-is, used with human review, or not used. Support the recommendation with the three language-group results.]
+[Based on the results, state whether the model can be used as-is, should be used with human review, or is unsuitable for this data.]
 
 ## What we tested
 
-We evaluated the ready-made Hugging Face sentiment pipeline `pipeline("sentiment-analysis")` on 155 public text entries collected from Cameroon. The dataset contains 40 French and 40 English Google Play reviews for Glotelho, plus 75 Pidgin/code-switched comments from the WALLANG.237 YouTube channel. The YouTube comments are audience reactions to news content, not all product or service reviews.
+We tested the default Hugging Face sentiment-analysis pipeline on 155 public text entries collected from Cameroon. The dataset contains 40 French and 40 English reviews of the Glotelho app from Google Play, and 75 Pidgin/code-switched comments from the WALLANG.237 YouTube channel.
 
-The sentiment labels were first drafted with AI assistance and must be reviewed and confirmed by the student. [Add the second annotator's method and agreement result if available.] The model used was [model ID]; its output classes were [classes].
+The French and English entries are app reviews. The Pidgin entries are public audience comments on news videos. They were used because searches on Facebook and TikTok did not provide a practical source of Pidgin comments. They are not product reviews, so the three groups do not have exactly the same source context.
+
+Model: [model name]
 
 ## Results
 
-| Language group | N | Accuracy | Macro F1 |
+| Language group | Entries | Accuracy | Macro F1 |
 |---|---:|---:|---:|
 | French | 40 | [ ] | [ ] |
 | English | 40 | [ ] | [ ] |
 | Pidgin/code-switched | 75 | [ ] | [ ] |
 
-[Explain the main difference between the groups in plain language.]
+[Briefly compare the results across the three groups.]
 
-## What went wrong
+## Incorrect predictions
 
-1. **[Failure category]:** "[Anonymised example]" — [explanation].
-2. **[Failure category]:** "[Anonymised example]" — [explanation].
-3. **[Failure category]:** "[Anonymised example]" — [explanation].
+1. **[Error type]:** "[Example]" — [Why the prediction was incorrect.]
+2. **[Error type]:** "[Example]" — [Why the prediction was incorrect.]
+3. **[Error type]:** "[Example]" — [Why the prediction was incorrect.]
 
 ## Limitations and next step
 
-[Discuss the source difference, the small sample, the labels, and any language or sentiment classes the model cannot predict. State the next practical step.]
+[Explain the difference in data sources, the dataset size, the working sentiment labels and any sentiment class the model cannot predict. Give a practical recommendation.]
