@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project 1A private dataset and local analysis files
+session-01/1A/data/project_1a_reviews.csv
+session-01/1A/project_1a_errors_review.csv
+session-01/1A/project_1a_group_metrics.csv
+session-01/1A/project_1a_run_record.json
