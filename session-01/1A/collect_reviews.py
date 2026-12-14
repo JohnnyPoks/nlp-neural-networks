@@ -27,11 +27,7 @@ import csv
 import re
 from pathlib import Path
 
-FIELDS = [
-    "id", "text", "language_group", "source_type", "source_url",
-    "rating", "suggested_label", "label_annotator_1",
-    "label_annotator_2", "error_category", "notes",
-]
+FIELDS = ["text", "language_group","suggested_sentiment"]
 
 DEFAULT_APP_ID = "com.glotelho.ecommerce"
 
