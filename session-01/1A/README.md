@@ -30,8 +30,8 @@ To collect more data, install the packages and run one of these commands from th
 
 ```bash
 pip install google-play-scraper youtube-comment-downloader
-python data/collect_reviews.py --source playstore --language both --count 100
-python data/collect_reviews.py --source youtube --url "https://www.youtube.com/watch?v=VIDEO_ID"
+python session-01/1A/data/collect_reviews.py --source playstore --language both --count 100
+python session-01/1A/data/collect_reviews.py --source youtube --url "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
 The collector appends new unique entries. Check the language group of each new entry manually.
