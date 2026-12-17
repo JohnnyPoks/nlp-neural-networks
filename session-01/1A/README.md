@@ -21,7 +21,7 @@ The Pidgin entries are audience comments on news videos, not product reviews. Th
 
 ## Run the notebook
 
-Open notebook.ipynb in Google Colab or a local Jupyter environment. Make sure project_1a_reviews.csv is available in the notebook's working directory, then run the cells from top to bottom. The first setup cell installs the required libraries.
+Open the [Notebook](notebook.ipynb) in Google Colab or a local Jupyter environment. Make sure project_1a_reviews.csv is available in the notebook's working directory, then run the cells from top to bottom. The first setup cell installs the required libraries.
 
 ## Collect more text
 

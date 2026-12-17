@@ -56,8 +56,6 @@ DistilBERT made **55 incorrect predictions out of 155**. It predicted only posit
 
 Horizon made **43 incorrect predictions out of 155**. It produced all three sentiment labels, including neutral.
 
-These figures are based on this dataset and its working labels. They should not be treated as a general benchmark for all Cameroonian text.
-
 ## 5. Examples of incorrect predictions
 
 The examples below are taken from the notebook's saved prediction outputs. Confidence is the score returned by the model for its predicted label.
