@@ -79,3 +79,8 @@ The redaction function removes common emails, phone numbers, URLs, handles, name
 ## Next step
 
 Collect, review and anonymise the comments, manually assign the four required language groups, then run the notebook. The notebook's 100-comment held-out split is applied after the dataset review.
+
+
+## Latest collection audit
+
+See [collection audit](collection_audit.md) for the inspected 828-row snapshot, source distribution, automatic-label counts and issues found. The raw comments CSV is intentionally kept out of this public repository. Run the collector locally to rebuild it, then manually review and annotate the comments before running the notebook.
