@@ -14,7 +14,7 @@ The collected CSV contains 981 public YouTube comments from the configured Camer
 | Mixed | 41 |
 | **Total** | **981** |
 
-The labels were updated using language-pattern rules for French, English and Cameroonian Pidgin. These rules help identify likely language patterns, but they are not a substitute for the handbook's required human annotation. The labels should be checked by a fluent speaker before being described as manually verified.
+The labels were updated using language-pattern rules for French, English and Cameroonian Pidgin. Pidgin-dominant comments were moved out of Mixed when the text did not show substantial use of another language. These rules help identify likely language patterns, but they are not a substitute for the handbook's required human annotation. The small Mixed group (9 comments) also means its held-out OOV rate will be based on very few examples. The labels should be checked by a fluent speaker before being described as manually verified.
 
 The notebook selects a reproducible 500-comment analysis sample from the full collection. It uses 400 comments for vocabulary building and 100 held-out comments for evaluation.
 
