@@ -41,11 +41,22 @@ PIDGIN_PHRASES = (
     "asweari", "aswear eh", "una know", "e be like", "e mean say",
     "the thing", "for where", "for here", "for there", "go dey",
     "make e", "i beg", "wetin happen", "which kind",
+    "wey", "pipo", "tori", "throwe", "trowe", "troy", "salute",
+    "small thing", "onku", "unku", "unko", "di man", "no bi",
+    "country wey", "go hear", "i dey", "we dey", "you dey",
+    "you go", "them dey", "them don", "e go", "e don", "e no",
+    "no di", "di lie", "di waka", "di do", "di happen",
+    "way e", "way dem", "way i", "make una", "how una",
+    "how wuna", "wuna dey", "una dey", "na only", "na for",
+    "go miss", "we go", "na wa", "no get", "get for",
+    "as e be", "e be say", "na so", "na only god",
 )
 PIDGIN_WORDS = {
     "abeg", "wahala", "wetin", "wuna", "una", "sabi", "pikin", "troway",
     "comot", "ashia", "dey", "sef", "chop", "nyanga", "mumu", "oga",
     "na", "don", "fit", "di", "dem", "una", "small", "go", "e",
+    "wey", "pipo", "tori", "throwe", "trowe", "troy", "wata",
+    "wuna", "onku", "unku", "unko", "wonna", "ashia", "sef",
 }
 FRENCH_WORDS = {
     "je", "tu", "il", "elle", "nous", "vous", "ils", "elles", "est", "suis",
@@ -72,235 +83,49 @@ def normalise_text(value: str) -> str:
 
 
 def detect_language_mix(text: str) -> tuple[str, str]:
-    """Return a conservative heuristic label and a short explanation."""
+    """Suggest a language group using Cameroonian Pidgin-aware heuristics.
+
+    This is intentionally a first-pass detector. It cannot reliably distinguish
+    every short English/Pidgin utterance or all forms of Camfranglais.
+    """
     low = normalise_text(text).casefold()
     words = WORD_RE.findall(low)
     if len(words) < 2:
         return "Needs review", "Too little text for a reliable language guess"
 
-    pidgin_phrase_hits = sum(1 for phrase in PIDGIN_PHRASES if re.search(
-        rf"(?<!\w){re.escape(phrase)}(?!\w)", low
-    ))
+    pidgin_phrase_hits = sum(
+        1 for phrase in PIDGIN_PHRASES
+        if re.search(rf"(?<!\\w){re.escape(phrase)}(?!\\w)", low)
+    )
     pidgin_word_hits = sum(1 for word in words if word in PIDGIN_WORDS)
     fr_hits = sum(1 for word in words if word in FRENCH_WORDS)
     en_hits = sum(1 for word in words if word in ENGLISH_WORDS)
     accent_bonus = 2 if FRENCH_ACCENTS.search(low) else 0
 
-    # Pidgin indicators carry extra weight because Pidgin uses many English
-    # surface forms and a basic English detector otherwise over-labels it.
     pidgin_score = pidgin_phrase_hits * 3 + pidgin_word_hits * 1.5
     french_score = fr_hits + accent_bonus
     english_score = en_hits
 
-    # Explicit Pidgin constructions can establish a Pidgin-dominant label.
-    if pidgin_phrase_hits >= 2 or pidgin_score >= 4:
-        if french_score >= 3 or english_score >= 4:
-            return "Mixed", "Pidgin markers alongside French/English markers"
-        return "Mostly Pidgin", "Several Cameroonian Pidgin markers detected"
+    # Pidgin is English-lexified, so ordinary English words alone should not
+    # turn a Pidgin comment into "Mixed". Require clear French evidence for
+    # French/Pidgin mixing; otherwise strong Pidgin constructions take priority.
+    if pidgin_phrase_hits >= 1 or pidgin_score >= 4:
+        if french_score >= 3:
+            return "Mixed", "Clear Pidgin and French markers occur together"
+        if pidgin_phrase_hits >= 2 or pidgin_score >= 5:
+            return "Mostly Pidgin", "Cameroonian Pidgin constructions dominate"
+        if english_score >= 3 and len(words) >= 8:
+            return "Mostly Pidgin", "Pidgin markers occur in an English-lexified sentence"
+        return "Mostly Pidgin", "Cameroonian Pidgin markers detected"
 
-    total = french_score + english_score + pidgin_score
-    if total < 2:
-        return "Needs review", "Not enough language-specific evidence"
-
-    active = sum(score >= 2.5 for score in (french_score, english_score, pidgin_score))
-    if active >= 2:
-        return "Mixed", "Markers from more than one language group"
-
+    # For comments without Pidgin markers, use French and English evidence.
+    if french_score >= 2 and english_score >= 2:
+        return "Mixed", "French and English markers occur together"
     if french_score > english_score and french_score >= 2:
         return "Mostly French", "French vocabulary/orthography markers dominate"
-    if english_score > french_score and english_score >= 2:
+    if english_score >= 2:
         return "Mostly English", "English vocabulary markers dominate"
-    if pidgin_score >= 2:
-        return "Mostly Pidgin", "Pidgin markers detected"
+    if french_score >= 2:
+        return "Mostly French", "French vocabulary/orthography markers dominate"
     return "Needs review", "Language signals are weak or ambiguous"
 
-
-def video_entries(source: dict, max_videos: int) -> list[dict]:
-    try:
-        from yt_dlp import YoutubeDL
-    except ImportError as error:
-        raise RuntimeError("Missing yt-dlp. Install requirements-collector.txt first.") from error
-
-    url = source["url"]
-    kind = source.get("type", "playlist")
-    if kind == "video":
-        return [{"id": extract_video_id(url), "url": url, "title": source.get("name", url)}]
-    options = {
-        "quiet": True,
-        "no_warnings": True,
-        "extract_flat": "in_playlist",
-        "ignoreerrors": True,
-        "playlistend": max_videos,
-        "skip_download": True,
-    }
-    with YoutubeDL(options) as ydl:
-        info = ydl.extract_info(url, download=False)
-    if not info:
-        return []
-    entries = []
-    for item in info.get("entries") or []:
-        if not item:
-            continue
-        video_id = item.get("id")
-        if not video_id:
-            continue
-        entries.append({
-            "id": video_id,
-            "url": item.get("url") or f"https://www.youtube.com/watch?v={video_id}",
-            "title": item.get("title") or video_id,
-        })
-    return entries
-
-
-def extract_video_id(url: str) -> str:
-    match = re.search(r"(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{6,})", url)
-    if not match:
-        raise ValueError(f"Could not identify a YouTube video ID in: {url}")
-    return match.group(1)
-
-
-def load_existing(path: Path) -> list[dict]:
-    if not path.exists():
-        return []
-    with path.open("r", encoding="utf-8-sig", newline="") as file:
-        reader = csv.DictReader(file)
-        missing = set(FIELDS) - set(reader.fieldnames or [])
-        if missing:
-            raise ValueError(
-                f"{path} has an incompatible header. Expected columns: {', '.join(FIELDS)}. "
-                "Use a new --out path or back up the old file."
-            )
-        return list(reader)
-
-
-def write_csv(path: Path, rows: Iterable[dict]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=FIELDS)
-        writer.writeheader()
-        writer.writerows({field: row.get(field, "") for field in FIELDS} for row in rows)
-
-
-def comment_identifier(video_id: str, raw_id: str, text: str) -> str:
-    basis = f"{video_id}|{raw_id or text}"
-    return hashlib.sha256(basis.encode("utf-8")).hexdigest()[:20]
-
-
-def collect_comments(
-    sources: list[dict],
-    max_videos: int,
-    limit_per_video: int,
-    dedupe_text: bool,
-    delay: float,
-) -> list[dict]:
-    try:
-        from youtube_comment_downloader import SORT_BY_POPULAR, YoutubeCommentDownloader
-    except ImportError as error:
-        raise RuntimeError(
-            "Missing youtube-comment-downloader. Install requirements-collector.txt first."
-        ) from error
-
-    downloader = YoutubeCommentDownloader()
-    collected: list[dict] = []
-    seen_text: set[str] = set()
-    for source in sources:
-        label = source.get("name", source.get("url", "YouTube source"))
-        print(f"\n=== {label} ===")
-        try:
-            videos = video_entries(source, max_videos)
-        except Exception as error:
-            print(f"  Could not list videos: {error}")
-            continue
-        print(f"  Videos found: {len(videos)}")
-        for video in videos:
-            video_url = video["url"]
-            video_id = video["id"]
-            print(f"  Reading: {video.get('title', video_id)}")
-            try:
-                stream = downloader.get_comments_from_url(
-                    video_url, sort_by=SORT_BY_POPULAR
-                )
-                count = 0
-                for comment in stream:
-                    if count >= limit_per_video:
-                        break
-                    text = normalise_text(str(comment.get("text", "")))
-                    if not text:
-                        continue
-                    # Ignore likely non-linguistic reactions; retain short replies
-                    # when they contain enough text to review manually.
-                    if len(WORD_RE.findall(text)) < 2:
-                        continue
-                    key = text.casefold()
-                    if dedupe_text and key in seen_text:
-                        continue
-                    seen_text.add(key)
-                    language, _reason = detect_language_mix(text)
-                    comment_id = comment_identifier(
-                        video_id, str(comment.get("cid", "")), text
-                    )
-                    basis = (
-                        f"YouTube | {label} | {video.get('title', video_id)} | {video_url}"
-                    )
-                    collected.append({
-                        "comment_id": comment_id,
-                        "text": text,
-                        "language_mix": language,
-                        "source_basis": basis,
-                    })
-                    count += 1
-                print(f"    Comments collected: {count}")
-            except Exception as error:
-                print(f"    Could not read comments for this video: {error}")
-            if delay > 0:
-                time.sleep(delay)
-    return collected
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Collect Cameroonian YouTube comments for Project 2A.")
-    parser.add_argument("--source-config", type=Path, default=Path(__file__).with_name("sources.json"))
-    parser.add_argument("--out", type=Path, default=Path(__file__).with_name("project_2a_comments.csv"))
-    parser.add_argument("--max-videos-per-source", type=int, default=40)
-    parser.add_argument("--limit-per-video", type=int, default=300)
-    parser.add_argument("--delay", type=float, default=1.0, help="Pause between videos in seconds.")
-    parser.add_argument("--dedupe-text", action="store_true", help="Skip identical comment text across videos.")
-    parser.add_argument("--replace", action="store_true", help="Replace the output file instead of appending.")
-    args = parser.parse_args()
-
-    if args.max_videos_per_source < 1 or args.limit_per_video < 1:
-        parser.error("Video and comment limits must be positive.")
-    try:
-        config = json.loads(args.source_config.read_text(encoding="utf-8"))
-        sources = config.get("sources", [])
-        if not sources:
-            raise ValueError("No sources found in the configuration file.")
-        new_rows = collect_comments(
-            sources, args.max_videos_per_source, args.limit_per_video,
-            args.dedupe_text, args.delay
-        )
-        old_rows = [] if args.replace else load_existing(args.out)
-        existing_ids = {row["comment_id"] for row in old_rows}
-        added = [row for row in new_rows if row["comment_id"] not in existing_ids]
-        all_rows = old_rows + added
-        write_csv(args.out, all_rows)
-    except KeyboardInterrupt:
-        print("\nCollection interrupted before the CSV was saved. Re-run the collector to complete the collection.")
-        sys.exit(130)
-    except Exception as error:
-        parser.exit(1, f"Error: {error}\n")
-
-    print("\nCollection summary")
-    print(f"New rows added: {len(added)}")
-    print(f"Rows in CSV: {len(all_rows)}")
-    counts = {label: 0 for label in LANGUAGES}
-    for row in all_rows:
-        counts[row["language_mix"]] = counts.get(row["language_mix"], 0) + 1
-    for label, count in counts.items():
-        print(f"{label}: {count}")
-    print(f"\nSaved to: {args.out.resolve()}")
-    print("Language groups are suggestions. Review them manually before analysis.")
-
-
-if __name__ == "__main__":
-    main()
