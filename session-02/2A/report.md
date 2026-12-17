@@ -9,7 +9,7 @@ The original collection contains 981 YouTube comments: 293 French, 341 English a
 The split contains 1,177 vocabulary-building rows and 131 held-out rows. Each synthetic example remains in the same partition as all of its source comments, avoiding source-text leakage. This is an adaptation of the handbook's 500-comment collection target: all 981 collected comments were used, with 327 additional synthetic examples.
 
 ## Cleaning and tokenisation
-The `clean(text)` function lowercases text, replaces URLs, phone numbers and emojis with placeholders, reduces repeated characters, removes punctuation and normalises whitespace. Negation is retained. The cleaned text is tokenised using whitespace splitting, the French spaCy model and XLM-R.
+The `clean(text)` function lowercases text, replaces URLs, phone numbers and emojis with placeholders, reduces repeated characters, removes punctuation and normalises whitespace. Negation is retained. No URL or phone-number patterns were found in the original comments, so those two replacement rules were implemented but were not exercised by this dataset. The cleaned text is tokenised using whitespace splitting, the French spaCy model and XLM-R.
 
 ## Results
 
