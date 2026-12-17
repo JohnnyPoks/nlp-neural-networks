@@ -11,6 +11,11 @@
       "url": "https://www.youtube.com/@WALLANG.237/videos"
     },
     {
+      "name": "My Media Prime TV — official channel",
+      "type": "channel",
+      "url": "https://www.youtube.com/@MyMediaPrimeTVOfficial/videos"
+    },
+    {
       "name": "Equinoxe TV — official channel",
       "type": "channel",
       "url": "https://www.youtube.com/@EQUINOXETV/videos"
@@ -21,9 +26,9 @@
       "url": "https://www.youtube.com/@Canal2InternationalOfficiel/videos"
     },
     {
-      "name": "CRTVweb — official channel",
+      "name": "CRTVNEWS237 — official channel",
       "type": "channel",
-      "url": "https://www.youtube.com/@CRTVweb/videos"
+      "url": "https://www.youtube.com/@CRTVNEWS237/videos"
     },
     {
       "name": "CAMER NEWS",
@@ -33,7 +38,7 @@
     {
       "name": "Balafon Television",
       "type": "channel",
-      "url": "https://www.youtube.com/@balafontelevisionofficiel/videos"
+      "url": "https://www.youtube.com/@BalafonTv/videos"
     }
   ]
 }
