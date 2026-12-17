@@ -23,7 +23,7 @@ class LanguageDetectorTests(unittest.TestCase):
         self.assertEqual(detect_language_mix(text)[0], "Mixed")
 
     def test_english_pidgin_mixed(self):
-        text = "I sincerely appreciate your work. Na so we dey see am."
+        text = "I think we need a better solution. Na so we dey see am."
         self.assertEqual(detect_language_mix(text)[0], "Mixed")
 
     def test_pidgin_dominates_english_greetings(self):
