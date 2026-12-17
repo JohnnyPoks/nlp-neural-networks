@@ -13,7 +13,7 @@ The original CSV contained 981 public YouTube comments. Their manually corrected
 | Pidgin | 347 |
 | **Original total** | **981** |
 
-To include the fourth language-mix category in the handbook, 327 synthetic Mixed examples were constructed by combining exact clauses from original comments belonging to different language groups. The clauses are separated by an em dash; their original wording is retained. The source IDs and partition are recorded in `source_basis`.
+To include the fourth language-mix category in the handbook, 327 synthetic Mixed examples were constructed by combining complete sentence segments from original comments belonging to different language groups. The sentence segments are separated by an em dash; their original wording is retained. The source IDs and partition are recorded in `source_basis`.
 
 | Working group | Rows |
 |---|---:|
