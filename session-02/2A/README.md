@@ -4,7 +4,7 @@ This project compares text cleaning and tokenisation on public Cameroonian YouTu
 
 ## Dataset
 - 981 original comments, retaining the manually corrected labels.
-- 327 synthetic Mixed examples built from exact clauses taken from differently labelled original comments.
+- 327 synthetic Mixed examples built from complete sentence segments taken from differently labelled original comments.
 - 1,308 rows in total: 293 French, 341 English, 347 Pidgin and 327 Mixed.
 
 Synthetic examples are marked in `source_basis` with their source comment IDs. They are constructed examples, not naturally collected comments. Original comment text and labels are not changed.
