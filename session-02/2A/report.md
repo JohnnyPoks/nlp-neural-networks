@@ -1,22 +1,21 @@
 # Project 2A — Cleaning Code-Switched Cameroonian Social Media Text
 
 ## Problem
-A single Cameroonian social media comment can mix French, English and Pidgin. This project examines how preprocessing and tokenisation affect the way these comments are represented.
+Cameroonian social media comments can contain French, English and Pidgin, sometimes within one comment. This project compares preprocessing and tokenisation methods on the collected comments.
 
-## Dataset
-The collected CSV contains 981 public YouTube comments from the configured Cameroonian channels and playlists. The current language-label distribution is:
+## Dataset and language groups
+The complete CSV contains 981 public YouTube comments. The current manually corrected language labels are:
 
-| Language group | Comments |
+| Language | Comments |
 |---|---:|
-| Mostly French | 272 |
-| Mostly English | 362 |
-| Mostly Pidgin | 338 |
-| Mixed | 9 |
+| French | 293 |
+| English | 341 |
+| Pidgin | 347 |
 | **Total** | **981** |
 
-The labels were updated using language-pattern rules for French, English and Cameroonian Pidgin. Pidgin-dominant comments were moved out of Mixed when the text did not show substantial use of another language. These rules help identify likely language patterns, but they are not a substitute for the handbook's required human annotation. The small Mixed group (9 comments) also means its held-out OOV rate will be based on very few examples. The labels should be checked by a fluent speaker before being described as manually verified.
+Two comments were genuinely code-switched. For this three-class analysis, they were assigned to English because English is the dominant language in both. This is a project-specific adaptation: the handbook's original instruction asks for four buckets (mostly French, mostly English, mostly Pidgin and mixed). The report should acknowledge this difference rather than claim the original four-way scheme was followed.
 
-The notebook selects a reproducible 500-comment analysis sample from the full collection. It uses 400 comments for vocabulary building and 100 held-out comments for evaluation.
+The notebook uses all 981 comments. A stratified 100-comment held-out set is used for evaluation; the remaining 881 comments build the vocabulary. This keeps the full collection in the analysis while maintaining each group's approximate proportions.
 
 ## Preprocessing
 The `clean(text)` function lowercases text, replaces URLs, phone numbers and emojis with placeholders, reduces repeated characters, removes punctuation and normalises whitespace. Negation words are retained. Before-and-after examples are displayed in the notebook.
@@ -27,10 +26,10 @@ The `clean(text)` function lowercases text, replaces URLs, phone numbers and emo
 3. Multilingual XLM-R tokenizer.
 
 ## Results
-[Run the notebook and insert the overall vocabulary/OOV table and the OOV rates broken down by language group.]
+[Run the notebook and insert the overall vocabulary/OOV table and OOV rates by language group.]
 
 ## Five difficult tokens
 [Use the held-out examples and OOV counts from the notebook to identify five difficult tokens and explain why they are difficult.]
 
 ## Limitations
-The dataset consists of public YouTube comments from the configured sources. It is source-dependent and does not represent all Cameroonian social media. The rule-based labels still require human confirmation, especially for short comments and code-switched examples. The notebook results have not yet been recorded in this report; they must be copied from an actual notebook run.
+The comments come from the configured public YouTube sources, so the collection is source-dependent and does not represent all Cameroonian social media. The two mixed examples were assigned to their dominant language for this three-class comparison. The actual tokenisation results must be copied from a completed notebook run.
