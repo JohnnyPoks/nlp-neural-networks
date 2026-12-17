@@ -1,0 +1,39 @@
+{
+  "sources": [
+    {
+      "name": "Equinoxe TV — Pidgin news playlist supplied for Project 2A",
+      "type": "playlist",
+      "url": "https://www.youtube.com/playlist?list=PL7_CEhClhGT3ur4oRYmHUAqja_YNByQi1"
+    },
+    {
+      "name": "WALLANG.237 — previously used Pidgin comment source",
+      "type": "channel",
+      "url": "https://www.youtube.com/@WALLANG.237/videos"
+    },
+    {
+      "name": "Equinoxe TV — official channel",
+      "type": "channel",
+      "url": "https://www.youtube.com/@EQUINOXETV/videos"
+    },
+    {
+      "name": "Canal 2 International — official channel",
+      "type": "channel",
+      "url": "https://www.youtube.com/@Canal2InternationalOfficiel/videos"
+    },
+    {
+      "name": "CRTVweb — official channel",
+      "type": "channel",
+      "url": "https://www.youtube.com/@CRTVweb/videos"
+    },
+    {
+      "name": "CAMER NEWS",
+      "type": "channel",
+      "url": "https://www.youtube.com/@CAMERNEWS-gp6gt/videos"
+    },
+    {
+      "name": "Balafon Television",
+      "type": "channel",
+      "url": "https://www.youtube.com/@balafontelevisionofficiel/videos"
+    }
+  ]
+}
