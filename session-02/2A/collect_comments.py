@@ -285,7 +285,7 @@ def main() -> None:
         all_rows = old_rows + added
         write_csv(args.out, all_rows)
     except KeyboardInterrupt:
-        print("\nCollection interrupted. Re-run later; completed comments are written at the end.")
+        print("\nCollection interrupted before the CSV was saved. Re-run the collector to complete the collection.")
         sys.exit(130)
     except Exception as error:
         parser.exit(1, f"Error: {error}\n")
