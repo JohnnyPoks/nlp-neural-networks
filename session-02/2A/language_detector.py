@@ -1,6 +1,6 @@
-"""Heuristic language-mix suggestions for Cameroonian comments.
+"""Rule-based language-mix suggestions for Cameroonian social media comments.
 
-This is a review aid, not a trained language-identification model.
+The rules support annotation; they do not replace human review.
 """
 from __future__ import annotations
 
@@ -8,27 +8,26 @@ import re
 import unicodedata
 
 WORD_RE = re.compile(r"[a-zà-ÿ']+", re.I)
-FRENCH_ACCENTS = re.compile(r"[àâçéèêëîïôùûüÿœæ]", re.I)
 
 PIDGIN_PHRASES = (
     "no be", "no bi", "e no", "e don", "e dey", "e go", "e be say",
-    "e be like", "dem don", "dem dey", "una dey", "wuna dey", "wonna dey",
-    "how una", "how wuna", "how wonna", "make una", "make wuna", "make we",
-    "i don", "you sabi", "you no", "i no sabi", "na so", "na wa", "na only",
-    "na for", "na him", "na em", "na e", "no get", "go dey", "i dey",
-    "we dey", "you dey", "them dey", "them don", "di lie", "di waka",
-    "di happen", "di do", "no di", "way e", "way dem", "way i",
-    "country wey", "e mean say", "as e be", "aswear eh", "holam tight",
-    "holdam tight", "wuna ashia", "una ashia", "small thing", "small time",
-    "which kind", "wetin happen", "for where", "for here", "for there",
+    "dem don", "dem dey", "una dey", "wuna dey", "how una", "how wuna",
+    "make una", "make wuna", "make we", "i don", "you sabi", "i no sabi",
+    "na so", "na wa", "na only", "na for", "na him", "na em", "no get",
+    "go dey", "i dey", "we dey", "you dey", "them dey", "them don",
+    "di lie", "di waka", "di happen", "di do", "no di", "way e", "wey e",
+    "country wey", "e mean say", "as e be", "wuna ashia", "una ashia",
+    "wetin happen", "for where", "small tin", "small thing", "holam tight",
+    "holdam tight", "troway salute", "trowey salute", "throwe salute",
+    "i trowey", "i troway", "cam good", "came good",
 )
 PIDGIN_WORDS = {
     "abeg", "wahala", "wetin", "wuna", "wonna", "wena", "wunna", "una",
     "sabi", "pikin", "troway", "trowey", "trowe", "throwe", "throway",
     "comot", "ashia", "dey", "sef", "chop", "nyanga", "mumu", "oga",
-    "don", "fit", "wey", "pipo", "pipol", "tori", "wata", "onku", "unku",
-    "unko", "massa", "palava", "palaver", "aswear", "asweh", "tif", "tief",
-    "mboko", "njoh", "kolo", "bendskin", "njangi", "djangui",
+    "wey", "pipo", "pipol", "tori", "wata", "onku", "unku", "unko",
+    "massa", "palava", "palaver", "aswear", "asweh", "tif", "tief",
+    "mboko", "njoh", "kolo", "bendskin", "njangi", "djangui", "holam",
 }
 PIDGIN_GRAMMAR = (
     re.compile(r"\b(?:i|you|we|dem|them|una|wuna|wonna|wena|e)\s+(?:dey|di|don|go|no|fit|sabi)\b"),
@@ -49,8 +48,8 @@ FRENCH_WORDS = {
     "ma", "mes", "votre", "fait", "faire", "avoir", "être", "etre",
     "même", "meme", "aussi", "bien", "vraiment", "qui", "que", "ce",
     "cette", "ces", "chez", "leur", "leurs", "tout", "tous", "comme",
-    "plus", "cameroun", "pourquoi", "parce", "quand", "alors", "voilà",
-    "voila", "bonne", "monde",
+    "plus", "pourquoi", "parce", "quand", "alors", "voilà", "voila",
+    "bonne", "journée", "aujourd'hui", "peuple", "gouvernement",
 }
 ENGLISH_WORDS = {
     "the", "is", "are", "was", "were", "you", "your", "they", "them",
@@ -61,8 +60,16 @@ ENGLISH_WORDS = {
     "my", "his", "her", "their", "our", "we", "he", "she", "it", "can",
     "could", "all", "some", "very", "much", "more", "one", "two", "keep",
     "job", "love", "painful", "child", "children", "may", "soul", "rest",
-    "peace", "welcome", "ambassador", "watching",
+    "peace", "welcome", "watching", "application", "work", "because",
 }
+ENGLISH_CLAUSE_MARKERS = (
+    "i think", "i agree", "i believe", "you should", "people should",
+    "we need", "there is", "there are", "this is", "that is",
+    "thank you for", "please try", "how do we", "i sincerely",
+    "i appreciate", "it is a pity", "in my opinion",
+)
+FRENCH_ACCENTS = re.compile(r"[àâçéèêëîïôùûüÿœæ]", re.I)
+
 
 def normalise_for_detection(text: str) -> str:
     text = unicodedata.normalize("NFKC", str(text or "")).casefold()
@@ -71,54 +78,71 @@ def normalise_for_detection(text: str) -> str:
     text = re.sub(r"[\U00010000-\U0010ffff]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
+
 def analyse_language_mix(text: str) -> dict:
     low = normalise_for_detection(text)
     words = WORD_RE.findall(low)
-    if len(words) < 2:
-        return {"label": "Needs review", "confidence": "low",
-                "reason": "Too little text for a reliable language guess.",
-                "pidgin_score": 0, "french_score": 0, "english_score": 0,
-                "pidgin_evidence": [], "french_evidence": [], "english_evidence": []}
+    unique_words = set(words)
 
     phrase_hits = [p for p in PIDGIN_PHRASES if re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", low)]
     grammar_hits = [p.pattern for p in PIDGIN_GRAMMAR if p.search(low)]
-    pidgin_word_hits = [w for w in words if w in PIDGIN_WORDS]
-    french_hits = [w for w in words if w in FRENCH_WORDS]
+    pidgin_word_hits = sorted(unique_words & PIDGIN_WORDS)
+    french_hits = sorted(unique_words & FRENCH_WORDS)
     french_phrase_hits = [p for p in FRENCH_PHRASES if p in low]
-    english_hits = [w for w in words if w in ENGLISH_WORDS]
+    english_hits = sorted(unique_words & ENGLISH_WORDS)
+    english_clause_hits = [p for p in ENGLISH_CLAUSE_MARKERS if p in low]
 
-    pidgin_score = len(phrase_hits) * 3 + len(grammar_hits) * 3 + len(set(pidgin_word_hits))
-    french_score = len(set(french_hits)) + len(french_phrase_hits) * 3 + (2 if FRENCH_ACCENTS.search(low) else 0)
-    english_score = len(set(english_hits))
-    strong_pidgin = bool(grammar_hits) or bool(phrase_hits) or len(set(pidgin_word_hits)) >= 2
+    pidgin_score = len(phrase_hits) * 3 + len(grammar_hits) * 3 + len(pidgin_word_hits)
+    french_score = len(french_hits) + len(french_phrase_hits) * 3 + (2 if FRENCH_ACCENTS.search(low) else 0)
+    english_score = len(english_hits)
+
+    strong_pidgin = bool(grammar_hits or phrase_hits) or len(pidgin_word_hits) >= 2
     clear_french = french_score >= 3
     clear_english = english_score >= 3
 
     if strong_pidgin and clear_french:
-        label, confidence, reason = "Mixed", "medium", "Pidgin constructions and clear French markers occur together."
-    elif strong_pidgin and len(set(pidgin_word_hits)) >= 2 and clear_english and not grammar_hits:
-        label, confidence, reason = "Mixed", "medium", "Pidgin vocabulary is mixed with substantial standard-English wording."
+        label = "Mixed"
+        reason = "Distinct Pidgin and French signals occur together."
+    elif strong_pidgin and clear_english and len(english_clause_hits) >= 1:
+        label = "Mixed"
+        reason = "Pidgin constructions occur alongside a recognisable standard-English clause."
     elif strong_pidgin:
         label = "Mostly Pidgin"
-        confidence = "high" if grammar_hits or len(phrase_hits) >= 2 else "medium"
-        reason = "Cameroonian Pidgin vocabulary or grammar was detected."
+        reason = "Cameroonian Pidgin vocabulary or grammar dominates the comment."
     elif clear_french and clear_english:
-        label, confidence, reason = "Mixed", "medium", "French and English markers occur together."
+        label = "Mixed"
+        reason = "French and standard-English signals occur together."
     elif french_score > english_score and french_score >= 2:
-        label, confidence, reason = "Mostly French", "medium", "French vocabulary and/or orthography markers dominate."
-    elif english_score > french_score and english_score >= 2:
-        label, confidence, reason = "Mostly English", "medium", "Standard-English markers dominate and no strong Pidgin construction was found."
+        label = "Mostly French"
+        reason = "French vocabulary and/or orthography dominate."
+    elif english_score >= 2:
+        label = "Mostly English"
+        reason = "Standard-English wording dominates and no strong Pidgin construction was found."
+    elif FRENCH_ACCENTS.search(low) and french_score:
+        label = "Mostly French"
+        reason = "French orthography and vocabulary were detected."
+    elif re.search(r"\b(?:na|dey|di|wey|wuna|una|abeg|wetin|tori|ashia)\b", low):
+        label = "Mostly Pidgin"
+        reason = "A recognisable Cameroonian Pidgin marker was found."
     else:
-        label, confidence, reason = "Needs review", "low", "The comment is short or has weak/overlapping language signals."
+        # The project requires four buckets. For very short comments, use the
+        # clearest surface-language cue rather than creating a fifth category.
+        label = "Mostly English"
+        reason = "Short or ambiguous wording; assigned to the closest surface-language group."
 
+    confidence = "high" if (strong_pidgin or clear_french or english_score >= 4) else "low"
     return {
-        "label": label, "confidence": confidence, "reason": reason,
-        "pidgin_score": pidgin_score, "french_score": french_score,
+        "label": label,
+        "confidence": confidence,
+        "reason": reason,
+        "pidgin_score": pidgin_score,
+        "french_score": french_score,
         "english_score": english_score,
         "pidgin_evidence": sorted(set(phrase_hits + pidgin_word_hits + grammar_hits)),
         "french_evidence": sorted(set(french_hits + french_phrase_hits)),
-        "english_evidence": sorted(set(english_hits)),
+        "english_evidence": sorted(set(english_hits + english_clause_hits)),
     }
+
 
 def detect_language_mix(text: str) -> tuple[str, str]:
     result = analyse_language_mix(text)
