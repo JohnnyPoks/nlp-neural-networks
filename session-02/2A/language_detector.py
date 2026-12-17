@@ -103,7 +103,7 @@ def analyse_language_mix(text: str) -> dict:
     if strong_pidgin and clear_french:
         label = "Mixed"
         reason = "Distinct Pidgin and French signals occur together."
-    elif strong_pidgin and clear_english and len(english_clause_hits) >= 1:
+    elif strong_pidgin and clear_english and len(english_clause_hits) >= 2:
         label = "Mixed"
         reason = "Pidgin constructions occur alongside a recognisable standard-English clause."
     elif strong_pidgin:
