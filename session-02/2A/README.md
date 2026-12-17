@@ -5,10 +5,11 @@ This project collects public YouTube comments, then cleans and tokenises them to
 ## Project files
 
 - [Collector script](collect_comments.py)
+- [Language detector](language_detector.py)
+- [Detector tests](test_language_detector.py)
 - [Source configuration](sources.json)
 - [Collector requirements](requirements-collector.txt)
 - [Notebook](notebook.ipynb)
-- [Dataset](project_2a_comments.csv)
 - [Report](report.md)
 
 ## Collect comments
@@ -20,9 +21,9 @@ python -m pip install -r requirements-collector.txt
 python collect_comments.py
 \`\`\`
 
-The default configuration includes the Equinoxe TV Pidgin-news playlist supplied for this project, the WALLANG.237 source used in Project 1A, and several Cameroonian media YouTube channels. Edit \`sources.json\` to add or remove playlists, channel video pages, or individual video URLs.
+The default configuration includes the supplied Equinoxe TV Pidgin-news playlist, WALLANG.237, and other Cameroonian media channels. Edit \`sources.json\` to add or remove playlists, channel video pages, or individual video URLs.
 
-The script uses yt-dlp to list videos from each configured playlist/channel page and youtube-comment-downloader to read publicly available comments. It does not download video files. Some videos may have comments disabled, unavailable, or limited; those are reported and skipped.
+The collector uses yt-dlp to list videos and youtube-comment-downloader to read comments. It does not download video files. The default sort is recent comments. Some sources or videos may be unavailable, have comments disabled, or return no comments.
 
 Useful options:
 
@@ -30,27 +31,51 @@ Useful options:
 python collect_comments.py --max-videos-per-source 60 --limit-per-video 500
 python collect_comments.py --dedupe-text
 python collect_comments.py --replace
+python collect_comments.py --relabel-existing
 \`\`\`
 
-By default, identical comment text is allowed across videos, but duplicate comment IDs are not appended when a previous CSV is present. Use \`--dedupe-text\` to remove repeated text across videos. The default run appends to the existing CSV.
+By default, identical text can appear under different videos, but an already-seen comment ID is not appended twice. Use \`--dedupe-text\` to skip repeated text across videos. The default run appends to the existing CSV. Use \`--replace\` only when you intentionally want a fresh collection.
+
+To generate a separate language-review file from the existing CSV:
+
+\`\`\`bash
+python collect_comments.py --relabel-existing --out project_2a_comments.csv --review-out project_2a_language_review.csv
+\`\`\`
+
+The review file includes the previous label, new suggestion, confidence, reason and source. It is a local working file; inspect it manually rather than accepting every suggestion automatically.
+
+## Language detection
+
+The detector now uses separate evidence for:
+- Cameroonian Pidgin vocabulary and spelling variants.
+- Pidgin grammar patterns such as pronoun + \`dey/di/don/go/no\`, and constructions such as \`na so\`, \`wey\`, and \`way e\`.
+- French vocabulary, accents and common phrases.
+- Standard-English vocabulary.
+
+The result is still a heuristic suggestion, not a trained language-identification model. Short comments, greetings, names, borrowed words and Camfranglais can remain ambiguous. The labels \`Mostly French\`, \`Mostly English\`, \`Mostly Pidgin\`, \`Mixed\`, and \`Needs review\` are collection-stage suggestions. Manually assign the final four handbook groups before running the notebook.
+
+Run the detector tests with:
+
+\`\`\`bash
+python -m unittest test_language_detector.py
+\`\`\`
 
 ## CSV columns
 
-- \`comment_id\`: anonymised hash identifier based on the YouTube comment ID and video.
-- \`text\`: comment text only; author names and profile details are not collected.
-- \`language_mix\`: heuristic suggestion — Mostly French, Mostly English, Mostly Pidgin, Mixed, or Needs review.
+- \`comment_id\`: hashed comment identifier; no author account fields are saved.
+- \`text\`: comment text after basic identifier redaction.
+- \`language_mix\`: heuristic suggestion.
 - \`source_basis\`: platform, configured source, video title and public video URL.
 
-The language detector uses Cameroonian Pidgin expressions and vocabulary alongside French and English markers. It is a first-pass helper, not a trained language-identification model. Pidgin spellings vary, short comments are ambiguous, and French/English/Pidgin can overlap. Manually review and correct every label before using the dataset. The handbook's four final groups are Mostly French, Mostly English, Mostly Pidgin and Mixed; move unresolved rows to a review queue rather than forcing a label.
+The redaction function removes common emails, phone numbers, URLs, handles, name-introduction phrases and explicit “watching from” location phrases. It is not perfect anonymisation. Review every row for names, addresses, locations and other identifying details before analysis. Do not put raw identifiable comments in a public repository.
 
 ## Collection notes
 
-- Collection may take time because the script checks many videos and pauses between them.
-- Increase the limits gradually. A higher limit does not guarantee that YouTube will return that many comments.
-- Only public comments accessible through the library are collected. The script does not bypass sign-in, age restrictions, disabled comments, CAPTCHAs or access controls.
-- Keep the dataset for the stated academic purpose, anonymise text where needed, and avoid publishing personal details.
-- The source mix is not representative of all Cameroonian social media. Record the actual sources and counts after collection.
+- Increase limits gradually. YouTube may return fewer comments than requested.
+- Only publicly accessible comments are collected. The script does not bypass sign-in, disabled comments, CAPTCHAs or other access controls.
+- The source mix is not representative of all Cameroonian social media.
+- Keep the working dataset local if it contains text that could identify commenters. For a public repository, share the collection recipe and aggregate findings instead of republishing raw comments.
 
 ## Next step
 
-After collection, inspect the language suggestions, remove irrelevant or identifying text, manually assign the four required groups, and then run the notebook. The notebook's 500-comment target and 100-comment held-out evaluation split are applied after this review stage.
+Collect, review and anonymise the comments, manually assign the four required language groups, then run the notebook. The notebook's 100-comment held-out split is applied after the dataset review.
