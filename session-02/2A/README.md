@@ -1,86 +1,50 @@
 # Project 2A — Cleaning Code-Switched Cameroonian Social Media Text
 
-This project collects public YouTube comments, then cleans and tokenises them to compare vocabulary coverage across language groups.
+This project uses public YouTube comments to study text cleaning and tokenisation across four language groups.
 
-## Project files
+## Files
+- `project_2a_comments.csv` — collected comments.
+- `sources.json` — YouTube sources.
+- `collect_comments.py` — comment collector.
+- `language_detector.py` — language-mix suggestions.
+- `test_language_detector.py` — detector tests.
+- `requirements-collector.txt` — collector dependencies.
+- `notebook.ipynb` — cleaning, tokenisation and OOV analysis.
+- `report.md` — findings.
 
-- [Collector script](collect_comments.py)
-- [Language detector](language_detector.py)
-- [Detector tests](test_language_detector.py)
-- [Source configuration](sources.json)
-- [Collector requirements](requirements-collector.txt)
-- [Notebook](notebook.ipynb)
-- [Report](report.md)
+## Install and collect
+Run from this folder:
 
-## Collect comments
-
-Run these commands from this folder:
-
-\`\`\`bash
+```bash
 python -m pip install -r requirements-collector.txt
 python collect_comments.py
-\`\`\`
+```
 
-The default configuration includes the supplied Equinoxe TV Pidgin-news playlist, WALLANG.237, and other Cameroonian media channels. Edit \`sources.json\` to add or remove playlists, channel video pages, or individual video URLs.
+The collector reads the configured sources and keeps comment text unchanged. Cleaning happens in the notebook. It appends to the existing CSV and avoids adding an already-seen comment ID.
 
-The collector uses yt-dlp to list videos and youtube-comment-downloader to read comments. It does not download video files. The default sort is recent comments. Some sources or videos may be unavailable, have comments disabled, or return no comments.
+Optional arguments:
 
-Useful options:
-
-\`\`\`bash
-python collect_comments.py --max-videos-per-source 60 --limit-per-video 500
+```bash
+python collect_comments.py --videos 60 --comments 500
 python collect_comments.py --dedupe-text
-python collect_comments.py --replace
-python collect_comments.py --relabel-existing
-\`\`\`
+python collect_comments.py --fresh
+python collect_comments.py --recent
+```
 
-By default, identical text can appear under different videos, but an already-seen comment ID is not appended twice. Use \`--dedupe-text\` to skip repeated text across videos. The default run appends to the existing CSV. Use \`--replace\` only when you intentionally want a fresh collection.
+- `--videos`: maximum videos per source (default 40).
+- `--comments`: maximum comments per video (default 300).
+- `--dedupe-text`: skip identical text across videos.
+- `--fresh`: start a new CSV instead of appending.
+- `--recent`: sort by recent comments; popular is the default.
 
-To generate a separate language-review file from the existing CSV:
+## Language labels
+The detector suggests Mostly French, Mostly English, Mostly Pidgin, Mixed or Needs review. These suggestions are based on vocabulary and common language patterns. Review and correct the labels manually before running the notebook. The final dataset must use the four handbook groups.
 
-\`\`\`bash
-python collect_comments.py --relabel-existing --out project_2a_comments.csv --review-out project_2a_language_review.csv
-\`\`\`
+## Dependencies
+Install the packages in `requirements-collector.txt`. The collector uses yt-dlp to list videos and youtube-comment-downloader to read public comments.
 
-The review file includes the previous label, new suggestion, confidence, reason and source. It is a local working file; inspect it manually rather than accepting every suggestion automatically.
-
-## Language detection
-
-The detector now uses separate evidence for:
-- Cameroonian Pidgin vocabulary and spelling variants.
-- Pidgin grammar patterns such as pronoun + \`dey/di/don/go/no\`, and constructions such as \`na so\`, \`wey\`, and \`way e\`.
-- French vocabulary, accents and common phrases.
-- Standard-English vocabulary.
-
-The result is still a heuristic suggestion, not a trained language-identification model. Short comments, greetings, names, borrowed words and Camfranglais can remain ambiguous. The labels \`Mostly French\`, \`Mostly English\`, \`Mostly Pidgin\`, \`Mixed\`, and \`Needs review\` are collection-stage suggestions. Manually assign the final four handbook groups before running the notebook.
-
-Run the detector tests with:
-
-\`\`\`bash
-python -m unittest test_language_detector.py
-\`\`\`
-
-## CSV columns
-
-- \`comment_id\`: hashed comment identifier; no author account fields are saved.
-- \`text\`: comment text after basic identifier redaction.
-- \`language_mix\`: heuristic suggestion.
-- \`source_basis\`: platform, configured source, video title and public video URL.
-
-The redaction function removes common emails, phone numbers, URLs, handles, name-introduction phrases and explicit “watching from” location phrases. It is not perfect anonymisation. Review every row for names, addresses, locations and other identifying details before analysis. Do not put raw identifiable comments in a public repository.
-
-## Collection notes
-
-- Increase limits gradually. YouTube may return fewer comments than requested.
-- Only publicly accessible comments are collected. The script does not bypass sign-in, disabled comments, CAPTCHAs or other access controls.
-- The source mix is not representative of all Cameroonian social media.
-- Keep the working dataset local if it contains text that could identify commenters. For a public repository, share the collection recipe and aggregate findings instead of republishing raw comments.
-
-## Next step
-
-Collect, review and anonymise the comments, manually assign the four required language groups, then run the notebook. The notebook's 100-comment held-out split is applied after the dataset review.
-
-
-## Latest collection audit
-
-See [collection audit](collection_audit.md) for the inspected 828-row snapshot, source distribution, automatic-label counts and issues found. The raw comments CSV is intentionally kept out of this public repository. Run the collector locally to rebuild it, then manually review and annotate the comments before running the notebook.
+## Notes
+- The sample comes from the configured YouTube sources and is not representative of all Cameroonian social media.
+- Some videos may be unavailable or have comments disabled.
+- `source_basis` keeps the source, video title and URL for traceability.
+- The handbook requires 500 comments in the final analysis, including 100 held out for evaluation. Review the larger collection before selecting the final sample.
