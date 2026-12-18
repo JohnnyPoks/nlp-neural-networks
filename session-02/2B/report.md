@@ -5,73 +5,71 @@
 **Team members:** [Add names]  
 **Date:** [Add date]
 
-## 1. Problem and objective
+## 1. Objective
 
-This project trains Byte Pair Encoding (BPE) tokenisers for Cameroonian Pidgin and compares their fertility with the standard multilingual XLM-R tokeniser. The objective is to examine how well each tokeniser represents Pidgin words as subword units.
+Train BPE tokenisers for Cameroonian Pidgin using requested vocabulary sizes of 1,000, 4,000 and 8,000, then compare their fertility with the standard multilingual XLM-R tokeniser.
 
-## 2. Dataset and sources
+## 2. Dataset
 
-The corpus contains **[actual count] unique samples**:
+The final corpus contains 2,000 unique text samples from two sources.
 
 | Source | Samples |
 |---|---:|
-| Project 2A Pidgin YouTube comments | [from corpus manifest] |
-| OPUS MT560 Cameroon Pidgin (`wes`) | [from corpus manifest] |
+| Project 2A YouTube Pidgin comments (`project_2a_youtube`) | [actual script output] |
+| Hugging Face OPUS MT560 Pidgin (`opus_mt560_huggingface`) | [actual script output] |
 | **Total** | **2,000** |
 
-The Project 2A source consists of public YouTube comments previously collected and manually labelled as Pidgin. The parallel source is the [English–Cameroon Pidgin dataset](https://huggingface.co/datasets/michsethowusu/english-cameroon-pidgin_sentence-pairs_mt560), derived from [OPUS MT560](https://opus.nlpl.eu/MT560.php). Only the Pidgin `wes` column was used for tokenizer training; English parallel sentences were excluded.
+The Project 2A source consists of comments manually labelled Pidgin in the earlier project. The Hugging Face source is the [English–Cameroon Pidgin Parallel Dataset](https://huggingface.co/datasets/michsethowusu/english-cameroon-pidgin_sentence-pairs_mt560), derived from [OPUS MT560](https://opus.nlpl.eu/MT560.php). Only its `wes` Pidgin column was used. The final CSV contains two fields: `text` and `source`.
 
-The corpus was deduplicated using case-insensitive exact matching after whitespace normalisation. Spelling and punctuation were otherwise preserved. The split used seed 42: 80% training and 20% held-out testing.
+Exact duplicates were removed using case-insensitive matching after whitespace normalisation. Spelling, punctuation and informal forms were otherwise retained.
 
-**Data limitations:** OPUS consists of translated parallel text and may be domain-skewed; YouTube comments reflect a limited set of channels and commenters. The Project 2A collection did not document a consent process and was not anonymised at collection. These limitations must be acknowledged; the corpus is not representative of all Cameroon Pidgin.
+**Limitations:** OPUS MT560 is translated parallel text rather than spontaneous conversation and may be domain-skewed. The YouTube comments reflect a limited set of channels and commenters. The Project 2A collection did not document a consent process and the comments were not anonymised at collection. These limitations must be considered when interpreting the results.
 
 ## 3. Method
 
-Three BPE tokenisers were trained using Hugging Face `tokenizers` with requested vocabulary sizes of 1,000, 4,000 and 8,000. Their fertility was measured on the held-out set and compared with `FacebookAI/xlm-roberta-base`.
+The 2,000 samples were divided into 80% training and 20% held-out testing, stratified by source with random seed 42. BPE tokenisers were trained only on the training split. The held-out split was used for fertility evaluation.
 
-Fertility was calculated as:
+The fertility measure is:
 
 `Fertility = total number of tokens / total number of whitespace-separated words`
 
-A lower fertility indicates that words are represented using fewer subword tokens on average. It does not independently measure semantic quality.
+A lower score means fewer subword tokens per whitespace-separated word. It is not, by itself, a measure of semantic quality or language understanding.
 
 ## 4. Results
 
-### Corpus split
+### Dataset split
 
-| Partition | Number of samples |
+| Partition | Samples |
 |---|---:|
-| Training (80%) | [actual notebook output] |
-| Held-out test (20%) | [actual notebook output] |
+| Training | [actual notebook output] |
+| Held-out test | [actual notebook output] |
 
 ### Fertility comparison
 
-Copy the actual values from `outputs/fertility_results.csv` after running the notebook.
+Copy the actual values from the notebook's `fertility_results.csv`.
 
-| Tokeniser | Actual vocabulary size | Held-out tokens | Held-out words | Fertility |
+| Tokeniser | Actual vocabulary size | Tokens | Words | Fertility |
 |---|---:|---:|---:|---:|
 | Cameroon Pidgin BPE (1,000) | [ ] | [ ] | [ ] | [ ] |
 | Cameroon Pidgin BPE (4,000) | [ ] | [ ] | [ ] | [ ] |
 | Cameroon Pidgin BPE (8,000) | [ ] | [ ] | [ ] | [ ] |
 | XLM-R | [ ] | [ ] | [ ] | [ ] |
 
-Briefly explain which tokeniser had the lowest fertility and whether the result differed between the YouTube and OPUS portions of the held-out set.
+Also compare fertility separately for the YouTube and OPUS portions of the held-out data.
 
 ## 5. Tokenisation examples and failure analysis
 
-Use real examples from `outputs/xlmr_fragmentation_candidates.csv` and the notebook. Have a fluent Pidgin speaker validate each case.
+Use real examples from the notebook's XLM-R fragmentation candidates. A fluent Pidgin speaker should validate each case. Do not call every multi-piece token a failure; explain why the segmentation is linguistically unhelpful.
 
-| Original Pidgin word / sentence | XLM-R pieces | Why this split is unhelpful (language-based explanation) |
+| Original Pidgin word / sentence | XLM-R pieces | Why the split is unhelpful |
 |---|---|---|
-| [Real example 1] | [Actual pieces] | [Explain] |
+| [Real example 1] | [Actual pieces] | [Explain using Pidgin spelling or grammar] |
 | [Real example 2] | [Actual pieces] | [Explain] |
 | [Real example 3] | [Actual pieces] | [Explain] |
 
-Do not call every multi-piece token a failure. Explain the spelling or grammatical information that is lost or fragmented.
+## 6. Discussion and conclusion
 
-## 6. Conclusion and limitations
-
-Summarise what the fertility comparison shows for this corpus. Discuss the influence of the two different data sources, spelling variation, the small training sample, and the limitations of fertility as a metric. State that the findings apply to this assembled dataset and should not be generalised to all Cameroon Pidgin writing.
+Explain which tokeniser has the lowest fertility, how vocabulary size affects segmentation, and whether results differ between the two sources. Discuss spelling variation, source/domain differences and the limitations of fertility as a metric. Limit conclusions to this assembled corpus.
 
 ## 7. References
 
