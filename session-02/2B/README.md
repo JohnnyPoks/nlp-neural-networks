@@ -2,73 +2,53 @@
 
 ## Aim
 
-Build three Byte Pair Encoding (BPE) tokenisers for Cameroon Pidgin English and compare their fertility with a standard multilingual tokeniser. The handbook requires at least 2,000 sentences, BPE vocabulary sizes of 1,000, 4,000 and 8,000, and fertility measured on the same held-out text.
+Build three Byte Pair Encoding (BPE) tokenisers for Cameroonian Pidgin English and compare their fertility with a standard multilingual tokeniser. The lecturer's handbook requires at least 2,000 sentences, BPE vocabulary sizes of 1,000, 4,000 and 8,000, and a fertility comparison on the same held-out text.
+
+## Files
+
+- `notebook.ipynb` — **main entry point**; run from top to bottom in Google Colab.
+- `prepare_corpus.py` — one supporting script that prepares the 2,000-sample corpus.
+- `requirements.txt` — pinned Python dependencies.
+- `report.md` — report template to complete after the notebook has run.
+
+The notebook downloads the supporting script and Project 2A CSV when they are not already present. It then downloads the Hugging Face dataset automatically through the `datasets` library.
 
 ## Data sources
 
-1. **Parallel text:** [English-Cameroon Pidgin Parallel Dataset](https://huggingface.co/datasets/michsethowusu/english-cameroon-pidgin_sentence-pairs_mt560), using the `wes` column only for tokenizer training. The English `eng` column is retained as an alignment/reference field and is not added to the Pidgin training text. The dataset card reports 28,159 pairs and a CC BY 4.0 licence.
-2. **Social-media text:** Pidgin-labelled comments from our Project 2A public YouTube comment collection. The existing collector and source list are reused; collect additional comments if there are not enough unique Pidgin examples.
+1. **Project 2A Pidgin comments:** rows manually labelled `Pidgin` in `session-02/2A/project_2a_comments.csv`. The current Project 2A file contains 347 rows labelled Pidgin (the script extracts sentence-like segments from these comments).
+2. **English–Cameroon Pidgin Parallel Dataset:** [Hugging Face dataset](https://huggingface.co/datasets/michsethowusu/english-cameroon-pidgin_sentence-pairs_mt560), using the `wes` column only. The `eng` column is not included in tokenizer training. The dataset card reports 28,159 pairs and a CC BY 4.0 licence. Original source: [OPUS MT560](https://opus.nlpl.eu/MT560.php).
 
-The public dataset preview includes many religious/Bible-related examples. It is translated parallel text rather than a representative sample of spontaneous everyday conversation. Social-media comments provide a second, different text source, but they are also platform- and channel-dependent. Results must be interpreted as applying to this assembled corpus, not to every Cameroon Pidgin speaker or context.
+The corpus builder keeps source labels, removes exact duplicates after case-folding and whitespace normalisation, includes the available Project 2A Pidgin samples, and fills the remaining places from OPUS MT560 to create exactly 2,000 unique samples. It stops if 2,000 unique samples cannot be assembled. It does not fabricate examples.
 
-**Attribution:** Attribute the Hugging Face dataset under CC BY 4.0 and cite the original [OPUS MT560 dataset](https://opus.nlpl.eu/MT560.php) and its source-paper/citation guidance. The OPUS MT560 project aggregates material from multiple corpora, so its acknowledgements and citations should be checked when preparing the final report. The Project 2A comments are public YouTube comments; record the channels and collection method, and do not claim consent or anonymisation that did not occur.
+## Run in Google Colab
 
-## Corpus preparation
+1. Open `notebook.ipynb` in Google Colab.
+2. Run all cells from top to bottom.
+3. The notebook installs the pinned dependencies, downloads the required data, builds the corpus, creates an 80/20 train/test split, trains all three BPE tokenisers, and evaluates XLM-R.
+4. Review the source counts and examples before interpreting the results.
+5. Use the generated tables and examples to complete `report.md`.
 
-Run commands from this folder. First install dependencies:
+The notebook saves the local corpus and split under `data/`, and tokeniser files, fertility results, and fragmentation candidates under `outputs/`. These generated files are local run outputs; they are not required to be committed.
 
-```bash
-pip install -r requirements.txt
-```
+## Method
 
-Collect more Project 2A comments if needed. From `session-02/2A`, run the existing collector (it appends and skips known comment IDs):
+- Corpus size: exactly 2,000 unique samples.
+- Split: 80% training and 20% held-out test, stratified by source, random seed 42.
+- Training: Hugging Face `tokenizers` BPE with requested vocabulary sizes 1,000, 4,000 and 8,000.
+- Baseline: `FacebookAI/xlm-roberta-base`.
+- Fertility: total subword tokens divided by total whitespace-separated words, measured on the same held-out samples.
+- Orthography: trim and collapse whitespace only. Preserve Pidgin spelling, punctuation, apostrophes and informal forms.
 
-```bash
-python collect_comments.py --videos 40 --comments 300 --dedupe-text
-```
+## Interpretation and limitations
 
-Then return to `session-02/2B` and assemble the corpus:
+The two sources represent different writing conditions. Project 2A contains public YouTube comments and reflects platform/channel selection. OPUS MT560 is translated parallel text, not spontaneous everyday conversation; its content may be domain-skewed. Report the source composition and interpret results as applying to this assembled corpus, not to all Pidgin speakers or contexts.
 
-```bash
-python prepare_corpus.py
-```
+A lower fertility score means fewer tokens per whitespace-delimited word; it does not by itself prove better language understanding. The notebook lists XLM-R fragmentation candidates, but a fluent Pidgin speaker must validate which splits are genuinely unhelpful and explain them using actual language examples.
 
-The preparation script downloads the Hugging Face dataset using the `datasets` library, selects the Pidgin `wes` column, combines it with Pidgin-labelled Project 2A comments, removes exact duplicates after case-folding and whitespace normalisation, and selects 2,000 unique examples. It requires at least 500 unique social-media comments so both sources contribute meaningfully. If the available data do not meet the requirement, it stops and tells you to collect more rather than inventing or silently duplicating examples.
+The Project 2A comments were collected from public YouTube sources without a documented consent process and were not anonymised at collection. Reusing them does not remove that limitation. The handbook states that public visibility is not consent and that raw personal data should not be republished. This project therefore records the source limitation rather than claiming full ethics compliance. Do not add new raw comment dumps to the public repository.
 
-The script creates:
-- `data/train.csv` — 80% training sentences
-- `data/test.csv` — 20% held-out sentences
-- `data/corpus_manifest.json` — source counts, split sizes, seed and text policy
+## Attribution
 
-The split is reproducible (seed 42 by default). Only the training split is used to learn BPE merges. The held-out split is used for fertility evaluation.
-
-## Orthography and preprocessing
-
-The current preparation policy trims leading/trailing whitespace and collapses repeated whitespace. It deliberately preserves spelling, punctuation, apostrophes and informal Pidgin forms. No automatic translation, spelling correction or aggressive normalisation is applied. This avoids silently converting Pidgin into Standard English. The report should describe observed spelling variants and explain that the corpus combines translated and social-media writing conventions.
-
-## Train and evaluate
-
-```bash
-python train_tokenizers.py
-```
-
-The script trains BPE tokenisers with requested vocabulary sizes 1,000, 4,000 and 8,000 using Hugging Face `tokenizers`. It compares them with `FacebookAI/xlm-roberta-base` on the same held-out sentences. Fertility is:
-
-```
-total tokens produced / total whitespace-separated words
-```
-
-Outputs are saved under `tokenizers/`, including each tokenizer JSON and fertility results in CSV and JSON. The actual vocabulary size is reported because a small corpus may not provide enough distinct subword merges to reach every requested size.
-
-## Status and limitations
-
-The dataset preview has been inspected, but the complete Parquet dataset has not yet been downloaded and audited in this working environment. The scripts are committed; corpus preparation and tokenizer training must be run in an environment with internet access. Do not report fertility numbers until the scripts have been executed successfully.
-
-The final report should include the actual corpus source counts, train/test sizes, observed orthographic variation, the fertility comparison table, and examples of Pidgin words split by XLM-R. Explain the results using actual examples from the corpus and, where possible, Pidgin grammar—not just the numeric gap.
-
-## References
-
-- Hugging Face dataset card: https://huggingface.co/datasets/michsethowusu/english-cameroon-pidgin_sentence-pairs_mt560
-- OPUS MT560: https://opus.nlpl.eu/MT560.php
-- OPUS MT560 paper: https://arxiv.org/abs/2104.00290
-- Project handbook, Project 2B: corpus minimum, BPE vocabulary sizes, fertility comparison and orthography guidance.
+- [English–Cameroon Pidgin Parallel Dataset](https://huggingface.co/datasets/michsethowusu/english-cameroon-pidgin_sentence-pairs_mt560), licensed CC BY 4.0; credit the dataset creator and retain attribution.
+- [OPUS MT560](https://opus.nlpl.eu/MT560.php) and its original paper/citation guidance: https://arxiv.org/abs/2104.00290.
+- Project 2A YouTube comments: reuse of the team's earlier collection; channel/source details are recorded in the Project 2A source manifest.
