@@ -23,15 +23,15 @@ def main() -> None:
     except ImportError as exc:
         raise SystemExit("Install requirements first: pip install -r requirements.txt") from exc
 
+    tokenizer = AutoTokenizer.from_pretrained(args.baseline)
     counts = Counter()
     with args.test.open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             for word in row["text"].split():
-                pieces = AutoTokenizer.from_pretrained(args.baseline).tokenize(word)
+                pieces = tokenizer.tokenize(word)
                 if len(pieces) > 1:
                     counts[word] += 1
 
-    tokenizer = AutoTokenizer.from_pretrained(args.baseline)
     rows = []
     for word, frequency in counts.most_common(args.limit):
         rows.append({"word": word, "frequency": frequency,
