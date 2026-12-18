@@ -19,7 +19,7 @@ SEED = 42
 
 def normalise_whitespace(text: str) -> str:
     """Trim and collapse whitespace without changing Pidgin spelling."""
-    return re.sub(r"\\s+", " ", str(text or "")).strip()
+    return re.sub(r"\s+", " ", str(text or "")).strip()
 
 
 def sentence_segments(text: str) -> list[str]:
@@ -27,7 +27,7 @@ def sentence_segments(text: str) -> list[str]:
     text = normalise_whitespace(text)
     return [
         segment for segment in
-        (normalise_whitespace(part) for part in re.split(r"(?<=[.!?])\\s+", text))
+        (normalise_whitespace(part) for part in re.split(r"(?<=[.!?])\s+", text))
         if len(segment.split()) >= 3
     ]
 
