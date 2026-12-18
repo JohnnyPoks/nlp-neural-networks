@@ -1,5 +1,6 @@
-datasets>=3.0.0
-tokenizers>=0.20.0
-transformers>=4.45.0
-sentencepiece>=0.2.0
-torch
+datasets==3.3.2
+tokenizers==0.21.0
+transformers==4.48.3
+sentencepiece==0.2.0
+pandas==2.2.3
+scikit-learn==1.6.1
