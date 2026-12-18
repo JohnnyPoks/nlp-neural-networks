@@ -7,29 +7,27 @@
 
 ## 1. Objective
 
-Train BPE tokenisers for Cameroonian Pidgin using requested vocabulary sizes of 1,000, 4,000 and 8,000, then compare their fertility with the standard multilingual XLM-R tokeniser.
+Assemble a corpus of at least 2,000 Cameroonian Pidgin text samples, train BPE tokenisers using requested vocabulary sizes of 1,000, 4,000 and 8,000, and compare their fertility with a standard multilingual tokeniser (XLM-R).
 
 ## 2. Dataset
 
-The final corpus contains 2,000 unique text samples from two sources.
+The notebook constructs a corpus of 2,000 unique samples from two sources.
 
 | Source | Samples |
 |---|---:|
-| Project 2A YouTube Pidgin comments (`project_2a_youtube`) | [actual script output] |
-| Hugging Face OPUS MT560 Pidgin (`opus_mt560_huggingface`) | [actual script output] |
+| Project 2A YouTube Pidgin comments (`project_2a_youtube`) | [actual notebook output] |
+| Hugging Face OPUS MT560 Pidgin (`opus_mt560_huggingface`) | [actual notebook output] |
 | **Total** | **2,000** |
 
-The Project 2A source consists of comments manually labelled Pidgin in the earlier project. The Hugging Face source is the [English–Cameroon Pidgin Parallel Dataset](https://huggingface.co/datasets/michsethowusu/english-cameroon-pidgin_sentence-pairs_mt560), derived from [OPUS MT560](https://opus.nlpl.eu/MT560.php). Only its `wes` Pidgin column was used. The final CSV contains two fields: `text` and `source`.
-
-Exact duplicates were removed using case-insensitive matching after whitespace normalisation. Spelling, punctuation and informal forms were otherwise retained.
+The notebook loads the Project 2A CSV from the team's GitHub repository and extracts rows labelled Pidgin. It also loads the [English–Cameroon Pidgin Parallel Dataset](https://huggingface.co/datasets/michsethowusu/english-cameroon-pidgin_sentence-pairs_mt560), derived from [OPUS MT560](https://opus.nlpl.eu/MT560.php), and uses only its `wes` Pidgin column. Project 2A comments are split at clear sentence boundaries where possible. Exact duplicates are removed using case-insensitive matching after whitespace normalisation. The final CSV contains only `text` and `source`.
 
 **Limitations:** OPUS MT560 is translated parallel text rather than spontaneous conversation and may be domain-skewed. The YouTube comments reflect a limited set of channels and commenters. The Project 2A collection did not document a consent process and the comments were not anonymised at collection. These limitations must be considered when interpreting the results.
 
 ## 3. Method
 
-The 2,000 samples were divided into 80% training and 20% held-out testing, stratified by source with random seed 42. BPE tokenisers were trained only on the training split. The held-out split was used for fertility evaluation.
+The 2,000 samples are divided into 80% training and 20% held-out testing, stratified by source with random seed 42. BPE tokenisers are trained only on the training split. The held-out split is used for fertility evaluation.
 
-The fertility measure is:
+Fertility is calculated as:
 
 `Fertility = total number of tokens / total number of whitespace-separated words`
 
@@ -46,7 +44,7 @@ A lower score means fewer subword tokens per whitespace-separated word. It is no
 
 ### Fertility comparison
 
-Copy the actual values from the notebook's `fertility_results.csv`.
+Copy the actual values from the notebook's `outputs/fertility_results.csv`.
 
 | Tokeniser | Actual vocabulary size | Tokens | Words | Fertility |
 |---|---:|---:|---:|---:|
