@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Build a reproducible 2,000-sentence Cameroon Pidgin corpus."""
+"""Prepare a reproducible 2,000-sample Cameroon Pidgin corpus for Project 2B.
+
+The script uses the Pidgin-labelled text already collected for Project 2A and
+the 'wes' column of the OPUS MT560 English–Cameroon Pidgin dataset.
+"""
 from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import random
 import re
@@ -14,137 +17,140 @@ DATASET_ID = "michsethowusu/english-cameroon-pidgin_sentence-pairs_mt560"
 SEED = 42
 
 
-def clean_sentence(text: str) -> str:
-    text = str(text or "").strip()
-    text = re.sub(r"\s+", " ", text)
-    return text
+def normalise_whitespace(text: str) -> str:
+    """Trim and collapse whitespace without changing Pidgin spelling."""
+    return re.sub(r"\\s+", " ", str(text or "")).strip()
 
 
-def sentence_rows_from_comments(path: Path) -> list[dict]:
+def sentence_segments(text: str) -> list[str]:
+    """Split only at clear sentence-ending punctuation; keep unpunctuated text."""
+    text = normalise_whitespace(text)
+    return [
+        segment for segment in
+        (normalise_whitespace(part) for part in re.split(r"(?<=[.!?])\\s+", text))
+        if len(segment.split()) >= 3
+    ]
+
+
+def load_project_2a_pidgin(path: Path) -> list[dict[str, str]]:
+    """Extract text from rows manually labelled Pidgin; do not retain identifiers."""
     if not path.exists():
-        return []
-    rows = []
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        for row in csv.DictReader(f):
+        raise FileNotFoundError(f"Project 2A CSV not found: {path}")
+    rows: list[dict[str, str]] = []
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        for row in csv.DictReader(handle):
             if (row.get("language_mix") or "").strip().casefold() != "pidgin":
                 continue
-            comment = clean_sentence(row.get("text", ""))
-            # Split at clear sentence-ending punctuation; retain unpunctuated
-            # comments as single utterances instead of inventing boundaries.
-            segments = re.split(r"(?<=[.!?])\s+", comment)
-            for index, segment in enumerate(segments):
-                sentence = clean_sentence(segment)
-                if len(sentence.split()) >= 3:
-                    rows.append({"text": sentence, "source": "youtube_comments",
-                                 "source_id": f"{row.get('comment_id', '')}:{index}"})
+            for sentence in sentence_segments(row.get("text", "")):
+                rows.append({
+                    "text": sentence,
+                    "source": "project_2a_youtube_pidgin",
+                })
     return rows
 
 
-def dataset_rows() -> list[dict]:
+def load_opus_pidgin() -> list[dict[str, str]]:
+    """Download the public parallel corpus and use only its Cameroon Pidgin column."""
     try:
         from datasets import load_dataset
     except ImportError as exc:
-        raise SystemExit("Install requirements first: pip install -r requirements.txt") from exc
-    data = load_dataset(DATASET_ID, split="train")
-    rows = []
-    for i, item in enumerate(data):
-        sentence = clean_sentence(item.get("wes", ""))
-        english = clean_sentence(item.get("eng", ""))
-        if len(sentence.split()) < 3:
-            continue
-        rows.append({"text": sentence, "source": "opus_mt560_parallel",
-                     "source_id": str(i), "english_reference": english})
+        raise SystemExit("Install notebook requirements first: pip install -r requirements.txt") from exc
+
+    dataset = load_dataset(DATASET_ID, split="train")
+    rows: list[dict[str, str]] = []
+    for item in dataset:
+        sentence = normalise_whitespace(item.get("wes", ""))
+        if len(sentence.split()) >= 3:
+            rows.append({
+                "text": sentence,
+                "source": "opus_mt560_wes",
+            })
     return rows
 
 
-def key(text: str) -> str:
-    return re.sub(r"\s+", " ", text.casefold()).strip()
+def deduplication_key(text: str) -> str:
+    return normalise_whitespace(text.casefold())
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--comments", type=Path, default=Path("../2A/project_2a_comments.csv"))
-    parser.add_argument("--output", type=Path, default=Path("data"))
-    parser.add_argument("--total", type=int, default=2000)
-    parser.add_argument("--min-social", type=int, default=500,
-                        help="Require this many YouTube Pidgin comments in the final corpus.")
-    parser.add_argument("--seed", type=int, default=SEED)
-    args = parser.parse_args()
+def build_corpus(comments_path: Path, output_path: Path, manifest_path: Path,
+                 total: int = 2000, seed: int = SEED) -> dict:
+    if total < 2000:
+        raise ValueError("The handbook minimum is 2,000 sentences.")
 
-    if args.total < 2000:
-        raise SystemExit("The handbook minimum is 2,000 sentences.")
+    social_rows = load_project_2a_pidgin(comments_path)
+    opus_rows = load_opus_pidgin()
 
-    print("Loading the Hugging Face Cameroon Pidgin parallel dataset...")
-    opus = dataset_rows()
-    social = sentence_rows_from_comments(args.comments)
-    print(f"Usable candidates: OPUS={len(opus)}, YouTube Pidgin comments={len(social)}")
+    # Deduplicate within and across sources. Keep Project 2A text where a duplicate
+    # exists so the social-media source is not silently replaced by translated text.
+    unique_social: dict[str, dict[str, str]] = {}
+    for row in social_rows:
+        key = deduplication_key(row["text"])
+        if key:
+            unique_social.setdefault(key, row)
 
-    rng = random.Random(args.seed)
-    # Deduplicate within and across sources, preserving the first source attribution.
-    unique = {}
-    for row in opus + social:
-        k = key(row["text"])
-        if k and k not in unique:
-            unique[k] = row
-    opus = [r for r in unique.values() if r["source"] == "opus_mt560_parallel"]
-    social = [r for r in unique.values() if r["source"] == "youtube_comments"]
+    unique_opus: dict[str, dict[str, str]] = {}
+    for row in opus_rows:
+        key = deduplication_key(row["text"])
+        if key and key not in unique_social:
+            unique_opus.setdefault(key, row)
 
-    if len(social) < args.min_social:
-        raise SystemExit(
-            f"Only {len(social)} unique Pidgin comments are available; "
-            f"need at least {args.min_social}. Collect more with the Project 2A "
-            "collector, then rerun this script. No rows have been fabricated."
+    if len(unique_social) + len(unique_opus) < total:
+        raise RuntimeError(
+            f"Only {len(unique_social) + len(unique_opus)} unique samples are available; "
+            f"{total} are required. No duplicate or synthetic rows will be added."
         )
-    if len(opus) + len(social) < args.total:
-        raise SystemExit(f"Only {len(opus) + len(social)} unique sentences remain; "
-                         f"need {args.total}. Collect more data.")
 
-    # Keep at least the required social-media contribution; fill remaining slots
-    # from both sources in proportion to their available sizes.
-    social_n = max(args.min_social, round(args.total * len(social) / (len(opus) + len(social))))
-    social_n = min(social_n, args.total)
-    opus_n = args.total - social_n
-    if opus_n > len(opus):
-        opus_n = len(opus)
-        social_n = args.total - opus_n
-    if social_n > len(social) or opus_n > len(opus):
-        raise SystemExit("The requested source balance cannot be met with available unique rows.")
-
-    rng.shuffle(opus)
+    rng = random.Random(seed)
+    social = list(unique_social.values())
+    opus = list(unique_opus.values())
     rng.shuffle(social)
-    selected = opus[:opus_n] + social[:social_n]
+    rng.shuffle(opus)
+
+    # Retain every unique Project 2A Pidgin sample unless it alone exceeds target.
+    selected_social = social[:total]
+    remaining = total - len(selected_social)
+    selected_opus = opus[:remaining]
+    selected = selected_social + selected_opus
     rng.shuffle(selected)
 
-    # Split before training. The held-out set is never used to train BPE.
-    rng.shuffle(selected)
-    test_n = max(1, round(len(selected) * 0.2))
-    test_rows, train_rows = selected[:test_n], selected[test_n:]
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["text", "source"])
+        writer.writeheader()
+        writer.writerows(selected)
 
-    args.output.mkdir(parents=True, exist_ok=True)
-    fields = ["text", "source", "source_id", "english_reference"]
-    for name, rows in [("train.csv", train_rows), ("test.csv", test_rows)]:
-        with (args.output / name).open("w", encoding="utf-8", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=fields)
-            writer.writeheader()
-            writer.writerows(rows)
+    source_counts: dict[str, int] = {}
+    for row in selected:
+        source_counts[row["source"]] = source_counts.get(row["source"], 0) + 1
 
     manifest = {
         "dataset": DATASET_ID,
-        "seed": args.seed,
-        "total_sentences": len(selected),
-        "train_sentences": len(train_rows),
-        "test_sentences": len(test_rows),
-        "source_counts": {
-            "opus_mt560_parallel": opus_n,
-            "youtube_comments": social_n
-        },
-        "deduplication": "case-insensitive whitespace-normalised exact sentence match",
-        "text_policy": "trim and collapse whitespace only; preserve Pidgin spelling and punctuation",
-        "note": "English references are retained for audit only and are not used for tokenizer training."
+        "language": "Cameroonian Pidgin English",
+        "total_samples": len(selected),
+        "source_counts": source_counts,
+        "project_2a_pidgin_segments_available": len(unique_social),
+        "opus_wes_unique_segments_available": len(unique_opus),
+        "selection_seed": seed,
+        "deduplication": "case-insensitive exact match after whitespace normalisation",
+        "text_policy": "trim and collapse whitespace; preserve spelling, punctuation and informal forms",
+        "english_parallel_column": "not used for tokenizer training",
+        "note": "Project 2A comments are public YouTube comments; their collection limitations remain applicable."
     }
-    (args.output / "corpus_manifest.json").write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps(manifest, indent=2))
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(manifest, indent=2, ensure_ascii=False))
+    return manifest
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--comments", type=Path, default=Path("../2A/project_2a_comments.csv"))
+    parser.add_argument("--output", type=Path, default=Path("data/project_2b_pidgin.csv"))
+    parser.add_argument("--manifest", type=Path, default=Path("data/corpus_manifest.json"))
+    parser.add_argument("--total", type=int, default=2000)
+    parser.add_argument("--seed", type=int, default=SEED)
+    args = parser.parse_args()
+    build_corpus(args.comments, args.output, args.manifest, args.total, args.seed)
 
 
 if __name__ == "__main__":
