@@ -32,9 +32,14 @@ def load_project_2a(path: Path) -> list[dict[str, str]]:
         for item in csv.DictReader(handle):
             if (item.get("language_mix") or "").strip().casefold() != "pidgin":
                 continue
-            text = normalise(item.get("text", ""))
-            if len(text.split()) >= 3:
-                rows.append({"text": text, "source": "project_2a_youtube"})
+            comment = normalise(item.get("text", ""))
+            # Split at clear sentence boundaries; keep unpunctuated comments
+            # as one text sample rather than inventing sentence boundaries.
+            segments = re.split(r"(?<=[.!?])\\s+", comment)
+            for segment in segments:
+                text = normalise(segment)
+                if len(text.split()) >= 3:
+                    rows.append({"text": text, "source": "project_2a_youtube"})
     return rows
 
 
