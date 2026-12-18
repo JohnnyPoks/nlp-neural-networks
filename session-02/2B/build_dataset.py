@@ -66,24 +66,34 @@ def build(project_2a_path: Path, output_path: Path, total: int, seed: int) -> No
     hf_rows = load_huggingface()
     print(f"Hugging Face Pidgin text candidates: {len(hf_rows):,}")
 
-    # Deduplicate across both sources while preserving Project 2A attribution
-    # when the same text appears in both datasets.
-    unique: dict[str, dict[str, str]] = {}
-    for row in social + hf_rows:
+    # Deduplicate within and across sources, keeping Project 2A attribution
+    # whenever the same text occurs in both sources.
+    social_unique: dict[str, dict[str, str]] = {}
+    for row in social:
         key = dedupe_key(row["text"])
         if key:
-            unique.setdefault(key, row)
+            social_unique.setdefault(key, row)
 
-    if len(unique) < total:
+    hf_unique: dict[str, dict[str, str]] = {}
+    for row in hf_rows:
+        key = dedupe_key(row["text"])
+        if key and key not in social_unique:
+            hf_unique.setdefault(key, row)
+
+    available = len(social_unique) + len(hf_unique)
+    if available < total:
         raise RuntimeError(
-            f"Only {len(unique):,} unique samples remain after deduplication; "
+            f"Only {available:,} unique samples remain after deduplication; "
             f"{total:,} are required. No duplicate or invented samples were added."
         )
 
-    rows = list(unique.values())
     rng = random.Random(seed)
-    rng.shuffle(rows)
-    selected = rows[:total]
+    social_selected = list(social_unique.values())[:total]
+    remaining = total - len(social_selected)
+    hf_candidates = list(hf_unique.values())
+    rng.shuffle(hf_candidates)
+    selected = social_selected + hf_candidates[:remaining]
+    rng.shuffle(selected)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8", newline="") as handle:
