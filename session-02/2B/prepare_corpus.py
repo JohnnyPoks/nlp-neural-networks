@@ -28,11 +28,15 @@ def sentence_rows_from_comments(path: Path) -> list[dict]:
         for row in csv.DictReader(f):
             if (row.get("language_mix") or "").strip().casefold() != "pidgin":
                 continue
-            # Keep each comment intact: splitting informal comments can destroy context.
-            sentence = clean_sentence(row.get("text", ""))
-            if len(sentence.split()) >= 3:
-                rows.append({"text": sentence, "source": "youtube_comments",
-                             "source_id": row.get("comment_id", "")})
+            comment = clean_sentence(row.get("text", ""))
+            # Split at clear sentence-ending punctuation; retain unpunctuated
+            # comments as single utterances instead of inventing boundaries.
+            segments = re.split(r"(?<=[.!?])\\s+", comment)
+            for index, segment in enumerate(segments):
+                sentence = clean_sentence(segment)
+                if len(sentence.split()) >= 3:
+                    rows.append({"text": sentence, "source": "youtube_comments",
+                                 "source_id": f"{row.get('comment_id', '')}:{index}"})
     return rows
 
 
