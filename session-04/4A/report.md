@@ -49,6 +49,16 @@ The stratified split produced 866 training, 186 validation and 186 test question
 
 The FFN per-class F1 scores were: avocado 0.96, beans 0.90, cabbage 0.96, coffee 0.98, corn 0.97, onion 0.92, potato 0.96 and rice 1.00. Logistic Regression performed better on this sample. The confusion matrix and detailed classification report are included in the notebook.
 
+## Three failure cases and explanations
+
+**Observed-error limitation:** both models classified all 75 Experiment A test items correctly, and the public Experiment B Logistic Regression achieved macro F1 0.9945. The saved report does not list raw misclassified FarmerChat questions. The following therefore distinguish measured weaknesses from stress cases rather than inventing wrong predictions:
+
+1. **Unseen crop name or spelling:** a question about a crop spelling or local name absent from the training split may be assigned to one of the eight known crop labels incorrectly. The model uses learned word features and has no explicit synonym or local crop-name dictionary. This is a plausible boundary case, not a quoted observed error.
+2. **Question about a non-crop topic:** a question about irrigation equipment, a loan or a market problem may not fit any crop class. Experiment B filters to crop assets and has no `other` class, so an out-of-scope question must still be forced into one of the crop labels.
+3. **Near-duplicate template in Experiment A:** a lightly reworded version of a generated SMS may be classified correctly because similar seed phrasing occurs in training. The perfect test scores and 444 unique strings from 500 generated messages indicate that the random split may not test genuinely new farmer language. This is a dataset/evaluation failure rather than a recorded wrong prediction.
+
+A strict three-misclassification analysis requires retaining and reviewing the raw rows where predictions differ from labels on a more representative test set. No such examples are claimed in this report.
+
 ## Overall conclusion
 For the constructed local task, both models achieved perfect results, but the synthetic templates make this an optimistic test. On the public crop-label task, Logistic Regression outperformed the FFN. Neither experiment establishes that a system is ready to route real Cameroonian farmer SMS. A genuine local dataset with independent labels and representative unseen messages is needed before deployment.
 
