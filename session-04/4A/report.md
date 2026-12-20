@@ -1,16 +1,14 @@
 # Project 4A — Routing a Farmer's Question
 
-## Purpose
-Compare TF-IDF + Logistic Regression with a PyTorch feed-forward network for short farmer questions.
+## Problem and approach
+The task is to route short farmer questions to an appropriate topic. Two experiments compare TF-IDF + Logistic Regression with a PyTorch feed-forward network (128 hidden units, ReLU). Experiment A uses the five local routing categories; Experiment B is a separate public-data crop classification task.
 
-## Experiment A — constructed local SMS data
-The notebook constructs 500 short questions across the five handbook categories: pest and disease, planting and seed, soil and fertiliser, market and price, and other or unclear. English, French, Cameroonian Pidgin-style wording and code-switching are represented. These are constructed examples, not collected farmer messages. They are generated from a small set of seed phrasings with randomized context, greetings and informal variants. The data is split 70/15/15.
+## Experiment A — constructed local SMS questions
+The notebook generated 500 constructed SMS-style questions, 100 per category: pest/disease, planting/seed, soil/fertiliser, market/price and other/unclear. Wording includes English, French, Pidgin-style expressions and code-switching. The data contains 444 unique strings and was split 70/15/15 (350/75/75).
 
 ### Results
-- Dataset: 500 messages, 444 unique text strings; 100 examples per class.
-- Test set: 75 messages (15 per class).
-- TF-IDF + Logistic Regression: validation macro F1 **1.0000**; test macro F1 **1.0000**.
-- FFN learning-rate experiment:
+- Logistic Regression: validation macro F1 **1.0000**; test macro F1 **1.0000**.
+- The FFN used dropout 0.3 and was trained for 20 epochs. The learning-rate experiment gave:
 
 | Learning rate | Best validation macro F1 | Best epoch | Final validation loss |
 |---:|---:|---:|---:|
@@ -19,25 +17,43 @@ The notebook constructs 500 short questions across the five handbook categories:
 | 0.001 | 1.0000 | 4 | 0.0380 |
 | 0.0001 | 0.8740 | 20 | 1.4497 |
 
-The selected FFN used learning rate **0.1** and achieved test macro F1 **1.0000**. Both models classified all 75 test examples correctly.
+The selected FFN (learning rate 0.1) achieved test macro F1 **1.0000**. Both models classified all 75 test items correctly.
 
-### Interpretation
-The perfect scores should not be treated as evidence of real-world farmer-message performance. The dataset is synthetic, generated from a small set of seed phrasings, and contains recurring category-specific wording. Random splitting can place closely related template variants in both training and test sets, making the task much easier than routing unseen farmer messages. The results mainly show that both models can learn this constructed dataset; they do not establish readiness for deployment. A larger collection of genuine, independently labelled farmer questions is needed for a meaningful field evaluation.
+### Interpretation and limits
+The perfect scores are not evidence of real-world routing ability. The data was generated from a small set of seed phrasings with randomized greetings and context. Closely related variants can appear in both training and test splits, making the task much easier than routing genuinely new farmer messages. The extra neural-network complexity did not improve the measured score over Logistic Regression.
 
-## Experiment B — public FarmerChat adaptation
-The first public selection, the Kenya configuration of `DigiGreen/farmerchat-queries-v2`, could not support multi-class crop classification: the executed notebook found **6,815 rows all labelled `generic`**. The dataset card defines `generic` as a query with no specific crop. This was a dataset-label limitation, not a model-training error.
+## Experiment B — public FarmerChat crop classification
+The initial Kenya configuration of `DigiGreen/farmerchat-queries-v2` was unsuitable for multi-class crop classification: all 6,815 rows were labelled `generic`. The notebook was corrected to use the larger [Digital Green FarmerChat Agricultural Q&A Dataset](https://huggingface.co/datasets/DigiGreen/farmerchat-queries-large), streamed from the Hub. It filters to crop assets and uses the dataset's original `asset_name` as the label, without mapping labels to the five local categories.
 
-The notebook has therefore been corrected to use [Digital Green FarmerChat Agricultural Q&A Dataset (Large)](https://huggingface.co/datasets/DigiGreen/farmerchat-queries-large). It streams the dataset rather than loading the full 1.4-million-row release into memory, filters records whose original `asset_type` is `crop`, and uses the original crop-specific `asset_name` as the class label. It selects up to eight sufficiently represented labels and caps examples per label to keep the TF-IDF and FFN experiment manageable. No labels are remapped to the five local categories.
+The executed run scanned 7,073 rows and retained 1,238 unique questions across eight original crop labels:
+
+| Crop label | Questions |
+|---|---:|
+| Corn (maize) | 238 |
+| Potato | 173 |
+| Coffee | 170 |
+| Cabbage | 167 |
+| Rice | 150 |
+| Onion | 136 |
+| Beans | 106 |
+| Avocado | 98 |
+| **Total** | **1,238** |
 
 ### Results
-Run the corrected Experiment B cells in Colab and insert the retained class counts, test macro F1 for both models, per-class scores and confusion matrix here. These results are not available yet.
+The stratified split produced 866 training, 186 validation and 186 test questions.
 
-## Limitations
-- Experiment A is constructed and does not replace genuine farmer SMS; its perfect scores are likely inflated by repeated seed patterns across the random split.
-- Experiment B uses English FarmerChat questions from a multi-country dataset, not Cameroonian farmer messages. The crop labels are the dataset's original asset names.
-- The first v2 Kenya selection was single-class (`generic`) and has been replaced; do not report it as a successful classification experiment.
-- No independent human annotation or inter-annotator agreement is claimed.
-- Scores from Experiments A and B are not directly comparable because they use different datasets and label sets.
+| Model | Test macro F1 |
+|---|---:|
+| TF-IDF + Logistic Regression | **0.9945** |
+| TF-IDF + PyTorch FFN (learning rate 0.001) | **0.9582** |
+
+The FFN per-class F1 scores were: avocado 0.96, beans 0.90, cabbage 0.96, coffee 0.98, corn 0.97, onion 0.92, potato 0.96 and rice 1.00. Logistic Regression performed better on this sample. The confusion matrix and detailed classification report are included in the notebook.
+
+## Overall conclusion
+For the constructed local task, both models achieved perfect results, but the synthetic templates make this an optimistic test. On the public crop-label task, Logistic Regression outperformed the FFN. Neither experiment establishes that a system is ready to route real Cameroonian farmer SMS. A genuine local dataset with independent labels and representative unseen messages is needed before deployment.
+
+## Limitations and provenance
+Experiment A is generated coursework data, not messages collected from farmers; no participant consent or human annotation is claimed. Experiment B is English FarmerChat data from multiple countries, not a Cameroonian corpus. Its questions and crop labels are used as supplied. The two experiments have different tasks and label sets, so their scores should not be compared as if they measured the same problem. No independent inter-annotator agreement is claimed.
 
 ## Sources
 - https://huggingface.co/datasets/DigiGreen/farmerchat-queries-v2
