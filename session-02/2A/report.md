@@ -44,5 +44,7 @@ The most frequent unseen whitespace/spaCy tokens in the held-out set included **
 
 These cases show why cleaning should be conservative: normalisation removes noise, but it can also discard orthographic, expressive or lexical information.
 
+Each case is an observed transformation from the saved pipeline. They are preprocessing failures (information loss or unresolved variation), not incorrect class predictions.
+
 ## Provenance, limitations and ethics
 The original comments came from seven configured public YouTube channels/playlists. The collector did not store author handles, so the number of distinct commenters cannot be established. The text was retained as posted and was not anonymised at collection. The repository does not document a consent process. These are deviations from the handbook's stated data-collection requirements and must be acknowledged. The collection is source-dependent, and the synthetic Mixed examples cannot stand in for naturally occurring code-switching. Results should not be generalised to all Cameroonian social media.
