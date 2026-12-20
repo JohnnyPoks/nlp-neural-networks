@@ -2,7 +2,7 @@
 
 ## Aim
 
-Assemble at least 2,000 Cameroonian Pidgin text samples, train Byte Pair Encoding (BPE) tokenisers with requested vocabulary sizes of 1,000, 4,000 and 8,000, and compare their fertility with the standard multilingual XLM-R tokeniser.
+Assemble at least 2,000 Cameroonian Pidgin text samples (the notebook now uses all eligible unique samples available from both sources), train Byte Pair Encoding (BPE) tokenisers with requested vocabulary sizes of 1,000, 4,000 and 8,000, and compare their fertility with the standard multilingual XLM-R tokeniser.
 
 ## Files
 
@@ -21,8 +21,8 @@ The notebook installs its dependencies. It then:
 1. Loads `session-02/2A/project_2a_comments.csv` directly from this GitHub repository and extracts rows labelled `Pidgin`.
 2. Downloads `michsethowusu/english-cameroon-pidgin_sentence-pairs_mt560` from Hugging Face and uses only the `wes` column.
 3. Splits Project 2A comments at clear sentence boundaries, normalises whitespace and removes case-insensitive exact duplicates.
-4. Retains the available unique Project 2A samples and fills the remaining places with unique Hugging Face samples.
-5. Creates exactly 2,000 unique samples with only `text` and `source` columns, then prompts you to download `project_2b_pidgin.csv`.
+4. Combines all eligible unique Project 2A and Hugging Face samples instead of stopping at 2,000.
+5. Creates a corpus of at least 2,000 unique samples with only `text` and `source` columns, then prompts you to download `project_2b_pidgin.csv`.
 6. Creates a reproducible 80/20 train/test split (seed 42), stratified by source.
 7. Trains BPE tokenisers with requested vocabulary sizes 1,000, 4,000 and 8,000.
 8. Compares held-out fertility against `FacebookAI/xlm-roberta-base` and displays candidate XLM-R fragmentations for manual analysis.
@@ -35,7 +35,7 @@ Fertility is total produced tokens divided by total whitespace-separated words. 
 
 The Project 2A source is a limited set of public YouTube comments and is platform/channel dependent. The Hugging Face dataset contains translated parallel text, not spontaneous everyday conversation, and its preview includes religious material. The assembled corpus therefore represents two different writing conditions. Report their source counts separately and do not generalise the results to all Cameroon Pidgin speakers or contexts.
 
-The Project 2A comments were collected without a documented consent process and were not anonymised at collection. This limitation remains relevant when reusing them. Do not publish additional raw comment dumps.
+Orthographic policy: apply Unicode NFC and whitespace normalisation, while preserving source spellings, case, punctuation and tone marks. This is a conservative preservation policy, not a standardised Pidgin spelling system. The Project 2A comments were collected without a documented consent process and were not anonymised at collection. This limitation remains relevant when reusing them. Do not publish additional raw comment dumps.
 
 ## Attribution
 
