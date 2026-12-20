@@ -8,4 +8,4 @@ Both compare TF-IDF + Logistic Regression with a PyTorch feed-forward network. D
 
 Run in Google Colab. Dependencies and public dataset loading are handled in the notebook.
 
-Limitations: Experiment A is constructed text, not transcripts. Experiment B is African news, not Cameroonian radio logs. The two label schemes differ.
+Limitations: Experiment A is constructed text, not transcripts. Experiment B is human-annotated African news, not Cameroonian radio logs. It includes Nigerian Pidgin, not Cameroonian Pidgin. The two label schemes differ.
