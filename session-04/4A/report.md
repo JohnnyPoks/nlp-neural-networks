@@ -13,15 +13,15 @@ Complete after Colab execution. Record baseline validation and test macro F1, al
 Discuss whether the neural network's extra complexity is justified on 500 short messages. Logistic Regression winning is a valid result.
 
 ## Experiment B — public FarmerChat adaptation
-Dataset: [Digital Green FarmerChat](https://huggingface.co/datasets/DigiGreen/farmerchat-queries), Kenya configuration. The notebook uses the original question text and crop labels. It does not remap labels to the five local categories.
+Dataset: [Digital Green FarmerChat](https://huggingface.co/datasets/DigiGreen/farmerchat-queries-v2), Kenya configuration. The notebook uses the dataset's question text and original crop labels. It does not remap labels to the five local categories. The dataset describes its query text as rephrased by an intent-classification model.
 
-Complete after execution with class counts, baseline and neural results, confusion matrix and per-class F1.
+Complete this section after execution with class counts, baseline and neural results, confusion matrix and per-class F1.
 
 ## Limitations
 - Experiment A is constructed and does not replace genuine farmer SMS.
-- Experiment B contains English questions from Kenya, not Cameroon; its crop labels define a different task.
+- Experiment B contains English questions from Kenya, not Cameroon; its query text is rephrased and its crop labels define a different task.
 - No independent human annotation or inter-annotator agreement is claimed.
 - Scores from the two experiments are not directly comparable.
 
 ## Sources
-- https://huggingface.co/datasets/DigiGreen/farmerchat-queries
+- https://huggingface.co/datasets/DigiGreen/farmerchat-queries-v2
