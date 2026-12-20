@@ -8,4 +8,6 @@ Both experiments compare TF-IDF + Logistic Regression and a PyTorch feed-forward
 
 Run the notebook in Google Colab. Dependencies and public dataset loading are handled in the notebook.
 
-Limitations: Experiment A is constructed, not collected. Experiment B is English-language Kenyan data and uses crop labels, not the five local routing categories. The two tasks are not directly comparable.
+Limitations: Experiment A is constructed, not collected. Experiment B is English-language Kenyan data; its query text is rephrased in the dataset and uses crop labels, not the five local routing categories. The two tasks are not directly comparable.
+
+Source: https://huggingface.co/datasets/DigiGreen/farmerchat-queries-v2
