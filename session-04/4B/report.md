@@ -4,7 +4,7 @@
 Evaluate feed-forward neural networks for topic classification and observe how dropout changes training and validation loss.
 
 ## Experiment A — constructed broadcast-style data
-The notebook constructs 600 segments across six topics: health, agriculture, local politics, music and entertainment, religious programming, and public announcements. It includes varied lengths and English, French and Pidgin-style wording. These are constructed examples, not verbatim transcripts or collected station material. The split is 70/15/15.
+The notebook constructs 600 segments across six topics: health, agriculture, local politics, music and entertainment, religious programming, and public announcements. It includes varied lengths and English, French and Pidgin-style wording. These are constructed examples, not verbatim transcripts or collected station material. They are expanded from a limited set of seed segments with varied programme context, so repeated wording may still make the task easier than a real archive. The split is 70/15/15.
 
 ### Results
 Complete after Colab execution. Include baseline test macro F1, per-category F1, the three dropout settings, training/validation loss curves, selected neural model test macro F1 and confusion matrix.
