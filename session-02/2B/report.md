@@ -83,6 +83,16 @@ The analysis identified frequent held-out forms that XLM-R splits into multiple 
 
 These are candidate fragmentations, not automatically tokenizer errors. A fluent Pidgin speaker should verify whether each split is linguistically unhelpful. For example, splitting `weh` into `we` and `h` does not correspond to a meaningful boundary in the Pidgin word.
 
+## Three observed tokenisation failure cases
+
+The following are real held-out Pidgin word forms for which the multilingual XLM-R tokenizer produced fragmented pieces. They are tokenizer failure examples in the sense that the segmentation does not preserve the whole lexical form; they are not downstream classification errors.
+
+1. **`weh` → `we` + `h` (3,248 occurrences):** the split does not represent a useful morpheme boundary in the Pidgin form and may make a frequent lexical item harder for a downstream model to represent consistently.
+2. **`helep` → `hele` + `p` (534 occurrences):** the final character is separated without an evident linguistic boundary, so the segmentation is driven by the multilingual vocabulary rather than Pidgin morphology.
+3. **`dey` → `de` + `y` (444 occurrences):** the common Pidgin form is split into pieces that do not correspond to meaningful subword units in this usage.
+
+These examples should be treated as candidate linguistic failures pending confirmation by a fluent Pidgin speaker. Fertility alone cannot establish that a segmentation is linguistically wrong.
+
 ## Discussion and limitations
 
 The experiment successfully trained all three requested BPE vocabulary sizes: 1,000, 4,000 and 8,000. The 8,000-entry tokenizer produced the lowest overall fertility (1.0206), compared with 1.0465 for the 4,000-entry tokenizer, 1.3117 for the 1,000-entry tokenizer and 1.2060 for XLM-R. However, OPUS supplies 96.75% of the samples and 98.05% of the held-out words, so the overall result mainly reflects translated OPUS text rather than the smaller YouTube source.
