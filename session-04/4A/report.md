@@ -4,7 +4,7 @@
 Compare TF-IDF + Logistic Regression with a PyTorch feed-forward network for short farmer questions.
 
 ## Experiment A — constructed local SMS data
-The notebook constructs 500 short questions across the five handbook categories: pest and disease, planting and seed, soil and fertiliser, market and price, and other or unclear. English, French, Cameroonian Pidgin-style wording and code-switching are represented. These are constructed examples, not collected farmer messages. The data is split 70/15/15.
+The notebook constructs 500 short questions across the five handbook categories: pest and disease, planting and seed, soil and fertiliser, market and price, and other or unclear. English, French, Cameroonian Pidgin-style wording and code-switching are represented. These are constructed examples, not collected farmer messages. They are generated from a small set of seed phrasings with randomized context, greetings and informal variants, so recurring wording can still make the task easier than real farmer SMS. The data is split 70/15/15.
 
 ### Results
 Complete after Colab execution. Record baseline validation and test macro F1, all four learning-rate validation scores, the selected neural model's test macro F1, loss-curve observations and the two-row test comparison.
