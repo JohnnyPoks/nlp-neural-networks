@@ -6,7 +6,7 @@ This project compares simple text-classification baselines for routing financial
 
 ## Dataset A: synthetic mobile-money messages
 
-The notebook generated 600 synthetic/reconstructed messages, with 100 examples in each of the six handbook categories: failed transfer, wrong number, agent misconduct, PIN/account access, network/service outage and general enquiry. These are not real customer complaints. The current messages use repeated templates and recurring wording, which makes the task unusually easy and creates a risk of template leakage.
+The notebook generated 600 synthetic/reconstructed messages, with 100 examples in each of the six handbook categories: failed transfer, wrong number, agent misconduct, PIN/account access, network/service outage and general enquiry. These are not real customer complaints. The current messages use repeated templates and recurring wording. Although a few greetings or expressions such as “Bonjour” and “Abeg” appear, the message bodies remain predominantly English; this is not a genuine multilingual or code-switched dataset. The repeated class-specific wording makes the task unusually easy and creates a risk of template leakage. The experiment is retained as a simple synthetic baseline rather than rebuilt, because a new synthetic rewrite would still not replace real, independently annotated complaints.
 
 The data was split 70/15/15: 420 training, 90 validation and 90 test messages.
 
@@ -43,13 +43,39 @@ These perfect results should not be interpreted as evidence of real-world perfor
 
 ## Results — Dataset B
 
-Run the updated notebook in Colab and record the four validation macro F1 scores, selected model, test classification report and confusion matrix here. These results have not yet been generated in the current notebook version.
+The public dataset contains 6,469 training records and 1,635 supplied test records across seven product categories. A 15% stratified validation split was taken from the supplied training partition.
+
+Validation results:
+
+| Model | Validation macro F1 |
+|---|---:|
+| BoW + Naive Bayes | 0.7829 |
+| BoW + Logistic Regression | 0.8209 |
+| TF-IDF + Naive Bayes | 0.7527 |
+| TF-IDF + Logistic Regression | **0.8379** |
+
+Selected model: TF-IDF + Logistic Regression.
+
+Test results:
+
+| Category | Precision | Recall | F1 | Support |
+|---|---:|---:|---:|---:|
+| Bank account | 0.72 | 0.79 | 0.75 | 240 |
+| Credit card | 0.83 | 0.80 | 0.82 | 219 |
+| Credit reporting | 0.81 | 0.88 | 0.85 | 216 |
+| Debt collection | 0.86 | 0.81 | 0.84 | 240 |
+| Money transfer | 0.77 | 0.74 | 0.75 | 240 |
+| Mortgage | 0.93 | 0.89 | 0.91 | 240 |
+| Student loan | 0.94 | 0.95 | 0.94 | 240 |
+| **Macro average** | **0.84** | **0.84** | **0.84** | **1,635** |
+
+Overall accuracy was 0.84. The largest confusion was between bank-account and money-transfer complaints: 34 bank-account cases were predicted as money transfer, and 46 money-transfer cases were predicted as bank account. This is understandable because both categories contain overlapping language about funds, accounts, transactions and transfers.
 
 ## Error analysis and features
 
-For Dataset A, the confusion matrix contains no test errors, so there is no most-confused pair in this split. This is itself a warning: the synthetic examples are too separable to provide a realistic error analysis. The top features also contain generic repeated wording such as greetings and time expressions, alongside category terms. This suggests that some features reflect template construction rather than only genuine complaint signals.
+For Dataset A, the confusion matrix contains no test errors, so there is no most-confused pair in this split. This is itself a warning: the synthetic examples are too separable to provide a realistic error analysis. Its strongest features include generic repeated wording such as “the”, “morning”, “please” and greetings, alongside category terms. These are signs that the classifier can learn the templates and repeated phrasing.
 
-For Dataset B, use the confusion matrix and top-feature output from the updated notebook to identify the most-confused pair and inspect whether features reflect product categories or dataset-specific wording.
+For Dataset B, the largest confusion is between bank-account and money-transfer complaints (80 errors in both directions combined). The top features are mostly meaningful product terms and provider names, for example “checking”, “deposit”, “paypal”, “venmo”, “mortgage”, “mohela” and “student loan”. Some provider names and dataset-specific wording may not generalise to other countries or institutions.
 
 ## Annotation and limitations
 
