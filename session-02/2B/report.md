@@ -72,9 +72,9 @@ The corpus-trained BPE tokeniser achieved lower fertility than XLM-R at the larg
 
 The higher fertility on YouTube comments suggests that this part of the corpus was more difficult for the tested tokenisers than the OPUS text. The sources are not directly equivalent: one contains public comments and the other translated parallel text. The OPUS dataset may also reflect the domain of the translated material rather than everyday conversation.
 
-The handbook asks for an orthographic convention to be chosen and applied consistently. This experiment normalised whitespace and duplicates but retained the spelling used in the source texts. Pidgin spelling variation therefore remains a limitation and may influence the vocabulary and fertility measurements. The corpus is also limited to the selected sources and should not be treated as representative of all Cameroonian Pidgin.
+The handbook asks for an orthographic convention to be chosen and applied consistently. This experiment normalised whitespace and duplicates but retained the spelling used in the source texts. Pidgin spelling variation therefore remains a limitation and may influence the vocabulary and fertility measurements. The corpus is also limited to the selected sources and can not be treated as representative of all Cameroonian Pidgin.
 
-Fertility measures segmentation length; it does not show whether a tokeniser understands Pidgin or improves performance on a downstream task. The results are limited to this assembled corpus.
+Fertility measures segmentation length, it does not show whether a tokeniser understands Pidgin or improves performance on a downstream task. The results are limited to this assembled corpus.
 
 ## Project files
 
