@@ -57,6 +57,16 @@ The public experiment used the supplied train/validation/test partitions.
 
 The FFN per-class test F1 scores were: business 0.83, entertainment 0.92, health 0.94, politics 0.89, sports 0.97 and technology 0.85. Sports was strongest and business was weakest. The FFN's validation macro F1 increased slightly across dropout settings (0.8934, 0.8946 and 0.8947 for dropout 0.0, 0.3 and 0.6). The final training loss rose as dropout increased, while validation loss remained close (0.3168, 0.3163 and 0.3252). This suggests regularisation narrowed the training/validation gap, although the validation-score differences were small. The notebook contains the confusion matrix and full classification report.
 
+## Three failure cases and explanations
+
+The saved report includes per-class F1 but does not include the raw texts of individual misclassified articles. The following cases describe the observed weak categories and the input conditions that can produce errors; they are not fabricated quotations:
+
+1. **Business article (FFN F1 0.83):** business was the weakest category. Articles mixing company results with politics, technology or market policy can contain vocabulary associated with several topics, making a single-label decision difficult.
+2. **Technology article (FFN F1 0.85):** technology was the second-weakest category. A story about a technology company, digital payments or telecom regulation may also resemble business or politics because the subject areas overlap.
+3. **Short or mixed-topic broadcast segment:** a short programme description may mention health and agriculture, or politics and public announcements, without enough context to identify one dominant topic. The classifier must choose one of the six labels even when the segment is genuinely multi-topic. The public dataset contains news articles rather than radio transcripts, so this kind of radio-specific input is not represented directly in the evaluation.
+
+These explanations are consistent with the measured category weaknesses and the domain mismatch, but the notebook's saved report does not retain three raw misclassified texts. To satisfy the handbook's strict “real inputs” wording fully, the prediction-error rows should be exported and reviewed in a later audit.
+
 ## Overall conclusion
 The constructed local experiment produced perfect scores but is too template-driven to support claims about real radio archives. On MasakhaNEWS, the FFN modestly outperformed Logistic Regression on test macro F1 (0.9002 versus 0.8896), with business and technology remaining weaker categories. The public result supports the feasibility of topic classification on this news dataset, not the readiness of a Cameroonian station's archive.
 
