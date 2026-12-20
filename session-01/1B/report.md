@@ -31,8 +31,19 @@ The hardest stage is **Collect**. Messages may be scattered across different cha
 
 The examples are reconstructed and cannot be used to claim real-world accuracy. No staff interview or operational measurement has been completed. The next step is to validate the workflow with an authorised staff member, obtain approval for data handling, collect consented representative messages, and have staff label them. Only then should a classifier be trained and evaluated.
 
-### Anticipated failure cases
+## Three failure cases and explanations
 
 - An unclear message such as “I need help with my admission” may fit several categories. The system should ask a clarifying question or route it to a person.
 - A question about whether an application deadline is still open requires current official information. The system must not infer a date from old examples.
 - A payment complaint must be routed to authorised finance staff. The system must not claim that payment has been verified or ask for banking credentials.
+
+## Three failure cases and explanations
+
+This project is a pipeline feasibility study; it has no trained classifier or model predictions. The following are **reconstructed design stress cases**, not observed model errors:
+
+1. **Ambiguous enquiry:** “I need help with my admission.” It contains too little detail to distinguish application status, entry requirements or portal access. A classifier may choose the wrong office because the message lacks a discriminating term. The safe response is clarification or human routing.
+2. **Time-sensitive deadline question:** “Can I still apply this week?” The correct answer depends on current official dates, which a text classifier cannot infer from historical examples. The pipeline must route the question to an authorised source rather than generate a date.
+3. **Payment complaint:** “I paid but my application is still showing unpaid.” This could require both admissions and finance staff, and the classifier cannot verify a transaction. Incorrect routing could delay resolution; staff must verify payment through approved systems.
+
+Because no staff interview or operational data was collected, these cases illustrate design risks only. They do not satisfy the handbook's requirement for three observed model misclassifications; that requirement is not applicable to a project that deliberately builds no model, but the distinction should remain clear.
+
