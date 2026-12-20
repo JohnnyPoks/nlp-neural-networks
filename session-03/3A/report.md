@@ -77,6 +77,16 @@ For Dataset A, the confusion matrix contains no test errors, so there is no most
 
 For Dataset B, the largest confusion is between bank-account and money-transfer complaints (80 errors in both directions combined). The top features are mostly meaningful product terms and provider names, for example “checking”, “deposit”, “paypal”, “venmo”, “mortgage”, “mohela” and “student loan”. Some provider names and dataset-specific wording may not generalise to other countries or institutions.
 
+## Three failure cases and explanations
+
+**Important evidence limitation:** Dataset A's selected model classified all 90 synthetic test messages correctly, so there are no observed test misclassifications to quote. The following are concrete failure-boundary examples from the task design, not claims that the saved test run got these exact messages wrong. Dataset B's saved report records 80 confusions between bank-account and money-transfer labels, but the notebook report does not preserve the corresponding raw complaint texts here.
+
+1. **Overlapping account/transfer complaint:** a complaint describing money leaving an account but not reaching a recipient can fit both `bank_account` and `money_transfer`. The public experiment's largest confusion pair is exactly these two labels (34 bank-account cases predicted as money transfer; 46 money-transfer cases predicted as bank account). Shared terms about funds, accounts and transfers make the product boundary difficult.
+2. **Provider-specific wording:** a complaint containing a provider name such as “PayPal” or “Venmo” may be classified using that name rather than the underlying issue. The top-feature inspection shows provider names among influential features; this can fail when a new provider or local Cameroonian service appears.
+3. **Template wording in the synthetic set:** repeated phrases such as “please” and “morning” occur across generated examples. A model may rely on these recurring templates rather than the actual complaint intent. The perfect synthetic test score and generic top features indicate this risk, although no specific synthetic test error was observed.
+
+To meet the handbook's strict requirement fully, future evaluation needs raw, independently labelled misclassified complaints from a representative local dataset. Do not present the design examples above as observed wrong predictions.
+
 ## Annotation and limitations
 
 Independent double annotation of 100 messages and inter-annotator agreement have not been completed. The synthetic labels were assigned during generation and are not independent human annotations.
