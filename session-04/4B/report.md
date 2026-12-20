@@ -15,7 +15,7 @@ Write a short verdict based on the measured per-category results. Do not claim a
 ## Experiment B — public MasakhaNEWS adaptation
 Dataset: [MasakhaNEWS](https://huggingface.co/datasets/masakhane/masakhanews). The notebook combines English, French and Nigerian Pidgin subsets and retains the seven original topic labels: business, entertainment, health, politics, religion, sports and technology. It uses supplied train, validation and test splits.
 
-Complete after execution with baseline and neural results, dropout comparison, per-category F1 and confusion matrix.
+Complete after execution with baseline and neural results, dropout comparison, per-category F1 and confusion matrix. The notebook also exports a 100-item annotation template with separate columns for two annotators. Have both annotators label the same items independently, then calculate and report agreement; do not treat the constructed labels as independent annotations.
 
 ## Limitations
 - Experiment A is constructed and does not satisfy the use of genuine transcripts or published programme material.
