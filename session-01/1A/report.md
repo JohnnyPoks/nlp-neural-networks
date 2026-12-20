@@ -87,3 +87,14 @@ The examples show that a high confidence score does not guarantee that a predict
 - [Project README](README.md)
 
 The notebook contains the model outputs, per-language metrics and the incorrect-prediction comparison.
+
+## Failure-case explanations
+
+The examples in the error table are observed incorrect predictions from the saved run:
+
+1. **French positive review classified as negative by DistilBERT:** the text contains informal phrasing and a positive star-rating cue. The English-only model does not reliably interpret the French wording, and its binary output cannot represent neutral sentiment.
+2. **English positive review classified as negative by DistilBERT:** even in English, the model can misread review-specific phrasing or context. This shows that English coverage does not guarantee correct interpretation of every short review.
+3. **Pidgin/code-switched positive comment classified as negative by DistilBERT:** the expression “na better thing” is a positive local construction, but the model's English-centric vocabulary and learned sentiment associations do not capture it reliably.
+
+The two Horizon examples in the table add another observed pattern: greetings or appreciation can be predicted as positive even when the working reference label is neutral. These are errors against the available labels, which have not been independently validated.
+
