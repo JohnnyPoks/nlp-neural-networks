@@ -1,28 +1,67 @@
-# Project 4B — An Archive Nobody Can Search
+# Project 4B — Community Radio Archive Classification
 
-## Purpose
-Evaluate feed-forward neural networks for topic classification and observe how dropout changes training and validation loss.
+## Problem and approach
+The project investigates whether short broadcast-style text can be classified by topic. Two experiments compare TF-IDF + Logistic Regression with a PyTorch feed-forward network. The neural model uses 128 hidden units and ReLU. Experiment A uses six locally chosen radio topics; Experiment B retains the public dataset's own topic labels.
 
-## Experiment A — constructed broadcast-style data
-The notebook constructs 600 segments across six topics: health, agriculture, local politics, music and entertainment, religious programming, and public announcements. It includes varied lengths and English, French and Pidgin-style wording. These are constructed examples, not verbatim transcripts or collected station material. They are expanded from a limited set of seed segments with varied programme context, so repeated wording may still make the task easier than a real archive. The split is 70/15/15.
+## Experiment A — constructed broadcast-style segments
+The notebook generated 600 constructed segments, 100 per local topic: health, agriculture, local politics, music/entertainment, public announcements and religion. The examples include English, French and Pidgin-style wording. There are 523 unique strings. The split is 70/15/15 (420/90/90).
 
 ### Results
-Complete after Colab execution. Include baseline test macro F1, per-category F1, the three dropout settings, training/validation loss curves, selected neural model test macro F1 and confusion matrix.
+- TF-IDF + Logistic Regression test macro F1: **1.0000**.
+- The FFN was tested with dropout 0.0, 0.3 and 0.6. All three settings reached validation macro F1 **1.0000**.
 
-### Station verdict
-Write a short verdict based on the measured per-category results. Do not claim a real station archive is ready based only on constructed text.
+| Dropout | Best validation macro F1 | Final training loss | Final validation loss | Best epoch |
+|---:|---:|---:|---:|---:|
+| 0.0 | 1.0000 | 0.0118 | 0.0167 | 2 |
+| 0.3 | 1.0000 | 0.0162 | 0.0172 | 2 |
+| 0.6 | 1.0000 | 0.0303 | 0.0221 | 2 |
+
+The selected FFN (dropout 0.0) achieved test macro F1 **1.0000**. Both models classified all 90 test items correctly.
+
+### Interpretation and station verdict
+These results do not establish that a real community-radio archive is ready for automatic search. The examples were constructed from a limited set of seed segments with varied context and wording. Similar template patterns can occur across the random split, so the perfect score is likely optimistic. The station should not rely on this model to index its archive until it has been evaluated on genuine programme descriptions or transcripts.
 
 ## Experiment B — public MasakhaNEWS adaptation
-Dataset: [MasakhaNEWS](https://huggingface.co/datasets/masakhane/masakhanews). The notebook combines English, French and Nigerian Pidgin subsets and retains the seven original topic labels: business, entertainment, health, politics, religion, sports and technology. It uses supplied train, validation and test splits.
+The notebook uses the MasakhaNEWS English, French and Nigerian Pidgin (`pcm`) configurations and preserves the dataset's original topic labels. It combines the supplied train, validation and test splits while retaining each split. This is African news text, not Cameroonian community-radio transcripts; Nigerian Pidgin is not Cameroonian Pidgin.
 
-Complete after execution with baseline and neural results, dropout comparison, per-category F1 and confusion matrix. The notebook also exports a 100-item annotation template with separate columns for two annotators. Have both annotators label the same items independently, then calculate and report agreement; do not treat the constructed labels as independent annotations.
+The executed dataset contained **8,344 articles**:
 
-## Limitations
-- Experiment A is constructed and does not satisfy the use of genuine transcripts or published programme material.
-- Experiment B contains African news articles, not Cameroonian radio programme logs. It has seven original labels rather than the six local radio topics.
-- Nigerian Pidgin is not Cameroonian Pidgin.
-- Independent annotation of 100 segments and inter-annotator agreement have not been completed.
-- Scores from the two tasks are not directly comparable.
+| Language | Train | Validation | Test | Total |
+|---|---:|---:|---:|---:|
+| English | 3,309 | 472 | 947 | 4,728 |
+| French | 1,474 | 211 | 420 | 2,105 |
+| Nigerian Pidgin | 1,058 | 152 | 301 | 1,511 |
+| **Total** | **5,841** | **835** | **1,668** | **8,344** |
+
+The filtered data contains six original topic labels:
+
+| Topic | Articles |
+|---|---:|
+| Business | 1,393 |
+| Entertainment | 1,210 |
+| Health | 1,402 |
+| Politics | 1,626 |
+| Sports | 1,991 |
+| Technology | 722 |
+| **Total** | **8,344** |
+
+Religion was not present in the filtered subset used in this run, so the public experiment has six labels, not seven.
+
+### Results
+The public experiment used the supplied train/validation/test partitions.
+
+| Model | Test macro F1 |
+|---|---:|
+| TF-IDF + Logistic Regression | **0.8896** |
+| TF-IDF + PyTorch FFN (dropout 0.6) | **0.9002** |
+
+The FFN per-class test F1 scores were: business 0.83, entertainment 0.92, health 0.94, politics 0.89, sports 0.97 and technology 0.85. Sports was strongest and business was weakest. The FFN's validation macro F1 increased slightly across dropout settings (0.8934, 0.8946 and 0.8947 for dropout 0.0, 0.3 and 0.6). The final training loss rose as dropout increased, while validation loss remained close (0.3168, 0.3163 and 0.3252). This suggests regularisation narrowed the training/validation gap, although the validation-score differences were small. The notebook contains the confusion matrix and full classification report.
+
+## Overall conclusion
+The constructed local experiment produced perfect scores but is too template-driven to support claims about real radio archives. On MasakhaNEWS, the FFN modestly outperformed Logistic Regression on test macro F1 (0.9002 versus 0.8896), with business and technology remaining weaker categories. The public result supports the feasibility of topic classification on this news dataset, not the readiness of a Cameroonian station's archive.
+
+## Limitations, annotation and provenance
+Experiment A consists of constructed text, not recordings, transcripts or published programme descriptions. Experiment B consists of human-annotated African news articles, not local radio logs. Its language mix includes Nigerian Pidgin. The 100-item annotation template was generated, but both independent annotator columns remain blank in the saved notebook output. Therefore inter-annotator agreement has **not** been measured, and this requirement remains outstanding. No consent or contributor count is claimed for the constructed data or the public dataset. The two experiments use different tasks and label sets and their scores are not directly comparable.
 
 ## Sources
 - https://huggingface.co/datasets/masakhane/masakhanews
