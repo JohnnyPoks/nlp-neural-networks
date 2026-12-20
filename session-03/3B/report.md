@@ -65,6 +65,16 @@ Some terms may reflect real patterns in the adverts, but names, industries, job 
 
 Use the model only to prioritise adverts for a human reviewer. The threshold of 0.60 was selected to favour precision while retaining at least 50% validation recall, but the test result shows that it missed more than half of the suspected scams. Reviewers should inspect the advert, employer identity and application process independently before taking action.
 
+## Three failure cases and explanations
+
+The saved test output contains 17 false negatives: suspected scam adverts classified as genuine at the selected threshold of 0.60. The notebook report does not preserve the raw text of those 17 adverts, so the following are **error patterns grounded in the measured result and feature inspection**, not invented advert quotations:
+
+1. **Low-scoring suspected scam advert:** a suspected scam whose wording resembles an ordinary recruitment notice can fall below the 0.60 threshold. This is consistent with the 17 of 30 suspected scams missed on test (recall 0.43). A high threshold reduces false positives but allows some suspicious adverts through.
+2. **Advert with familiar professional vocabulary:** terms such as “engineering”, “oil” or “security” appear among features associated with suspected scams. A genuine advert in one of these sectors could be wrongly flagged if it receives a high score. The test set had zero false positives, but validation at threshold 0.60 still contained one genuine advert wrongly flagged; the feature list also signals a potential shortcut risk.
+3. **New employer or unfamiliar wording:** an advert from an employer or sector not represented in the 400-ad sample may not share the learned patterns. TF-IDF cannot understand whether the employer is legitimate from text alone, and the old international dataset may not capture current Cameroonian recruitment language.
+
+The first pattern is supported by the test false-negative count; the second is a documented validation error and feature-risk explanation; the third is a limitation-based stress case. The exact raw examples should be extracted from the notebook's prediction rows before claiming three individually quoted misclassified adverts.
+
 ## Limitations
 
 - The dataset is international and old (2012–2014), not representative of current Cameroonian job adverts or local scam patterns.
