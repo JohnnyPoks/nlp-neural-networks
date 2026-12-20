@@ -25,6 +25,8 @@ The corpus was split 80/20 with random seed 42, stratified by source:
 
 This is a strongly imbalanced corpus. OPUS contributes 96.75% of all samples. The held-out word counts also show the imbalance: 128,405 OPUS words compared with 2,549 YouTube words. Therefore, the overall fertility score is dominated by translated OPUS text and should not be interpreted as an equally weighted measure of everyday Cameroonian Pidgin. The YouTube sample is small and comes from a limited set of public channels.
 
+The imbalance is also visible in the held-out word counts: OPUS contributes 128,405 of 130,954 words (98.05%), while YouTube contributes 2,549 words (1.95%). Because the BPE tokenisers were trained on the same source proportions, the learned merges are likely to reflect OPUS text much more strongly than the smaller YouTube sample. Stratifying the split by source preserves the proportions; it does not remove this imbalance. The overall fertility score is therefore mainly an OPUS result.
+
 The two sources also differ in style and domain. OPUS MT560 is translated parallel text, and its examples include substantial religious material. YouTube comments are spontaneous public comments. These differences may affect spelling, vocabulary and sentence structure. The Project 2A collection did not document a consent process, and comments were not anonymised at collection. The corpus is not representative of all Cameroonian Pidgin speakers or contexts.
 
 ## Tokenisers and method
@@ -83,7 +85,7 @@ These are candidate fragmentations, not automatically tokenizer errors. A fluent
 
 ## Discussion and limitations
 
-The experiment successfully trained all three requested BPE vocabulary sizes. The 8,000-entry tokenizer produced the lowest overall fertility, but the overall score is heavily influenced by OPUS MT560 because it supplies almost all training and held-out samples.
+The experiment successfully trained all three requested BPE vocabulary sizes: 1,000, 4,000 and 8,000. The 8,000-entry tokenizer produced the lowest overall fertility (1.0206), compared with 1.0465 for the 4,000-entry tokenizer, 1.3117 for the 1,000-entry tokenizer and 1.2060 for XLM-R. However, OPUS supplies 96.75% of the samples and 98.05% of the held-out words, so the overall result mainly reflects translated OPUS text rather than the smaller YouTube source.
 
 The YouTube subset has higher fertility for the two smaller BPE tokenisers and lower fertility for XLM-R than the OPUS subset. This suggests that performance on translated text does not automatically transfer to spontaneous comments. However, the YouTube sample is too small to support a broad conclusion about everyday Pidgin.
 
